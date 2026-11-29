@@ -130,6 +130,7 @@ export default function Login() {
             </button>
           )}
           <p className="text-center text-base text-fg-muted">¿Aún no eres socio? <a href="/prueba" className="font-semibold text-primary hover:underline">Agenda una clase de prueba</a></p>
+          <p className="text-center text-base"><a href="/manual" className="inline-flex items-center gap-1.5 font-semibold text-primary hover:underline">📘 Manual de uso</a></p>
         </form>
       </div>
     </div>

@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import logoClaro from '@/design-system/assets/oberlicht-logo-fondo-claro.png';
 import logoOscuro from '@/design-system/assets/oberlicht-logo-fondo-oscuro.png';
-import { Download, Monitor, Moon, Sun } from 'lucide-react';
+import { BookOpenCheck, Download, Monitor, Moon, Sun } from 'lucide-react';
 import { useTheme, type ThemePref } from '@/lib/theme';
 import { useInstall } from '@/lib/install';
 
@@ -55,4 +55,15 @@ export function InstallButton({ compact }: { compact?: boolean }) {
 export function ThemedLogo({ className = 'h-14 w-auto' }: { className?: string }) {
   const { theme } = useTheme();
   return <img src={theme === 'dark' ? logoOscuro : logoClaro} alt="Oberlicht" className={className} />;
+}
+
+/** Botón directo «Manual de uso»: visible para todos los roles (barra superior y menú del celular). */
+export function ManualButton({ block }: { block?: boolean }) {
+  const nav = useNavigate();
+  return (
+    <button type="button" onClick={() => nav('/manual')}
+      className={`inline-flex min-h-control items-center justify-center gap-2 rounded-md px-3 text-base font-semibold ${block ? 'w-full border border-border-strong bg-surface text-primary' : 'bg-accent text-accent-fg hover:brightness-95'}`}>
+      <BookOpenCheck className="h-5 w-5" aria-hidden /> Manual de uso
+    </button>
+  );
 }

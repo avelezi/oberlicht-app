@@ -48,6 +48,7 @@ const Flujo = lazy(() => import('@/pages/staff/Flujo'));
 const Boleta = lazy(() => import('@/pages/docs/Boleta'));
 const Certificado = lazy(() => import('@/pages/docs/Certificado'));
 const Prueba = lazy(() => import('@/pages/Prueba'));
+const Manual = lazy(() => import('@/pages/Manual'));
 const PortalInicio = lazy(() => import('@/pages/portal/Inicio'));
 const PortalClases = lazy(() => import('@/pages/portal/MisClases'));
 const PortalReservas = lazy(() => import('@/pages/portal/Reservar'));
@@ -82,6 +83,7 @@ function Gate() {
         <Route path="/nueva-contrasena" element={<NewPassword />} />
         <Route path="/instalar" element={<Instalar />} />
         <Route path="/prueba" element={<Suspense fallback={<Loading />}><Prueba /></Suspense>} />
+        <Route path="/manual" element={<Suspense fallback={<Loading />}><Manual /></Suspense>} />
         <Route path="*" element={<Login />} />
       </Routes>
     );
@@ -134,6 +136,7 @@ function Gate() {
           <Route path="/eventos" element={staff(<Eventos />)} />
           <Route path="/escuela-coaches" element={staff(<EscuelaCoaches />)} />
           <Route path="/en-casa" element={<PortalEnCasa />} />
+          <Route path="/manual" element={<Manual />} />
           <Route path="/encuestas" element={(isFrontOffice || profile.role === 'coordinador') ? <Encuestas /> : <Navigate to="/" replace />} />
           <Route path="/flujo" element={manager(<Flujo />)} />
           <Route path="/boleta/:id" element={<Boleta />} />

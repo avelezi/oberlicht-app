@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, LayoutGrid, LogOut } from 'lucide-react';
+import { BookOpenCheck, ChevronLeft, ChevronRight, LayoutGrid, LogOut } from 'lucide-react';
 import { AppShell, Avatar, BottomTabs, Sheet } from '@/design-system';
 import logoOscuro from '@/design-system/assets/oberlicht-logo-fondo-oscuro.png';
 import { useAuth, ROLE_NAME, deptName } from '@/lib/auth';
 import { activeIdFor, navFor, tabsFor } from '@/lib/nav';
 import { NavIcon } from './Icon';
 import { rutinaDiaria } from '@/lib/escuela';
-import { InstallButton, ThemePicker, ThemeToggle, ThemedLogo } from './AppControls';
+import { InstallButton, ManualButton, ThemePicker, ThemeToggle, ThemedLogo } from './AppControls';
+import { GuiaFlotante } from './GuiaFlotante';
 
 /** Marco de la plataforma: menú por rol/departamento; en celular, barra de marca arriba y pestañas abajo. */
 export function Layout() {
@@ -55,6 +56,10 @@ export function Layout() {
             <img src={logoOscuro} alt="Oberlicht" className="ml-1 h-9 w-auto" />
           )}
           <div className="flex-1" />
+          <button onClick={() => nav('/manual')} aria-label="Manual de uso" title="Manual de uso"
+            className="flex h-11 items-center gap-1.5 rounded-full px-2.5 text-[14px] font-semibold text-white/90 active:bg-white/10">
+            <BookOpenCheck className="h-5 w-5 text-gold-400" aria-hidden /> Manual
+          </button>
           <button onClick={() => setMore(true)} aria-label="Mi cuenta y menú" className="rounded-full p-1 active:bg-white/10">
             <Avatar name={name} size={34} />
           </button>
@@ -72,6 +77,7 @@ export function Layout() {
       }
       topbar={
         <div className="flex w-full items-center justify-end gap-2 sm:gap-3">
+          <ManualButton />
           <InstallButton compact />
           <ThemeToggle />
           <div className="hidden text-right sm:block">
@@ -85,6 +91,7 @@ export function Layout() {
       <div key={loc.pathname} className="ob-page mx-auto max-w-7xl">
         <Outlet />
       </div>
+      <GuiaFlotante />
       <Sheet open={more} onClose={() => setMore(false)} title="Menú">
         <div className="mb-4 flex items-center gap-3 rounded-xl bg-surface p-3 shadow-xs">
           <Avatar name={name} size={48} />
@@ -118,6 +125,7 @@ export function Layout() {
           <ThemePicker />
         </section>
         <div className="grid gap-2">
+          <ManualButton block />
           <InstallButton />
           <button onClick={signOut} className="flex min-h-control w-full items-center justify-center gap-2 rounded-md border border-border-strong bg-surface text-base font-semibold text-danger-700">
             <LogOut className="h-5 w-5" aria-hidden /> Cerrar sesión
