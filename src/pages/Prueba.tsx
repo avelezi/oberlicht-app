@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { PartyPopper } from 'lucide-react';
 import { Alert, Button, Field, Input, Select, Textarea } from '@/design-system';
-import { ThemeToggle, ThemedLogo } from '@/components/AppControls';
+import { Creditos, ThemeToggle, ThemedLogo } from '@/components/AppControls';
 import { supabase, friendlyError } from '@/lib/supabase';
 
 const AREAS = [
@@ -63,6 +63,7 @@ export default function Prueba() {
           </form>
         )}
       </div>
+      <Creditos />
     </div>
   );
 }

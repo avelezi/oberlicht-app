@@ -67,3 +67,13 @@ export function ManualButton({ block }: { block?: boolean }) {
     </button>
   );
 }
+
+/** Crédito del desarrollador, discreto, al pie de todas las pantallas. */
+export function Creditos({ className = '' }: { className?: string }) {
+  return (
+    <p className={`py-4 text-center text-xs text-fg-subtle ${className}`}>
+      Plataforma diseñada y desarrollada por{' '}
+      <a href="https://vixionere.com/" target="_blank" rel="noopener noreferrer" className="whitespace-nowrap font-semibold text-fg-muted underline-offset-2 hover:text-primary hover:underline">Vixionere SAPI de CV</a>
+    </p>
+  );
+}

@@ -7,7 +7,7 @@ import { useAuth, ROLE_NAME, deptName } from '@/lib/auth';
 import { activeIdFor, navFor, tabsFor } from '@/lib/nav';
 import { NavIcon } from './Icon';
 import { rutinaDiaria } from '@/lib/escuela';
-import { InstallButton, ManualButton, ThemePicker, ThemeToggle, ThemedLogo } from './AppControls';
+import { Creditos, InstallButton, ManualButton, ThemePicker, ThemeToggle, ThemedLogo } from './AppControls';
 import { GuiaFlotante } from './GuiaFlotante';
 
 /** Marco de la plataforma: menú por rol/departamento; en celular, barra de marca arriba y pestañas abajo. */
@@ -90,6 +90,7 @@ export function Layout() {
     >
       <div key={loc.pathname} className="ob-page mx-auto max-w-7xl">
         <Outlet />
+        <Creditos className="mt-6" />
       </div>
       <GuiaFlotante />
       <Sheet open={more} onClose={() => setMore(false)} title="Menú">
@@ -143,6 +144,7 @@ export function FullPageMessage({ title, children }: { title: string; children?:
         <div className="mb-6"><ThemedLogo className="mx-auto h-14 w-auto" /></div>
         <h1 className="text-2xl font-extrabold">{title}</h1>
         <div className="mt-3 text-base text-fg-muted">{children}</div>
+        <Creditos className="mt-4 pb-0" />
       </div>
     </div>
   );

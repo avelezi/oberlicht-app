@@ -7,7 +7,7 @@ import type { AppRole } from '@/lib/types';
 import { GRUPOS, MODULOS, ROLES_MANUAL, buscar, getVistos, modulosDe, setGuia, setVisto, type Modulo } from '@/lib/manual';
 import { ManualMock } from '@/components/ManualMock';
 import { NavIcon } from '@/components/Icon';
-import { ThemeToggle, ThemedLogo } from '@/components/AppControls';
+import { Creditos, ThemeToggle, ThemedLogo } from '@/components/AppControls';
 
 type RolSel = AppRole | 'todos';
 
@@ -75,7 +75,7 @@ export default function Manual() {
           <a href="/" className="inline-flex min-h-control items-center rounded-md bg-primary px-4 text-base font-semibold text-primary-fg">Entrar</a>
         </div>
       </header>
-      <main className="ob-page mx-auto max-w-7xl px-4 py-6 sm:px-6">{contenido}</main>
+      <main className="ob-page mx-auto max-w-7xl px-4 py-6 sm:px-6">{contenido}<Creditos /></main>
     </div>
   );
 }
