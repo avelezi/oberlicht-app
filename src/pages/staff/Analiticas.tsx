@@ -9,6 +9,7 @@ import { dateShort, downloadCsv, todayMx } from '@/lib/format';
 import { ErrorBox, Loading } from '@/components/common';
 import { Bars, GroupedBars, Heatmap, HBars } from '@/components/charts';
 import { ImportModal } from '@/components/ImportModal';
+import { AnaliticaDinero } from '@/components/FinanzasPulso';
 import { VISITAS_FIELDS, VISITAS_SAMPLE, VISITAS_TOTALS } from '@/lib/importDefs';
 
 interface Resumen {
@@ -41,6 +42,7 @@ export default function Analiticas() {
   const [to, setTo] = useState(todayMx());
   const [group, setGroup] = useState<'dia' | 'semana' | 'mes'>('dia');
   const [importing, setImporting] = useState(false);
+  const [vista, setVista] = useState('socios');
 
   function pickRange(r: string) {
     setRange(r);
@@ -95,6 +97,12 @@ export default function Analiticas() {
         intro="Sube el reporte del sistema de check-in actual (Excel, CSV o PDF). Con estos registros se calculan los tiempos de permanencia, la ocupación por hora y la recurrencia."
         fields={VISITAS_FIELDS} sample={VISITAS_SAMPLE} templateName="plantilla-entradas-oberlicht.xlsx" totals={VISITAS_TOTALS} />
 
+      {isManager && (
+        <div className="mb-4">
+          <Segmented value={vista} onChange={setVista} options={[{ id: 'socios', label: 'Socios y asistencia' }, { id: 'dinero', label: 'Dinero' }]} />
+        </div>
+      )}
+      {vista === 'dinero' ? <AnaliticaDinero /> : <>
       {/* Filtros en una fila */}
       <Card className="mb-6">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
@@ -228,6 +236,7 @@ export default function Analiticas() {
           </Card>
         </div>
       )}
+      </>}
     </>
   );
 }

@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { AlertTriangle, CalendarCheck, ClipboardCheck, FileText, ScanLine, TrendingUp, UserPlus, Users, Wallet, BellRing, KeyRound, ShoppingCart, Wrench } from 'lucide-react';
 import { AtRiskCard } from '@/components/AtRiskCard';
+import { PulsoFinanciero } from '@/components/FinanzasPulso';
 import { Alert, Button, Card, CardHeader, PageHeader, StatCard } from '@/design-system';
 import { useAuth, deptName } from '@/lib/auth';
 import { useAsync } from '@/lib/hooks';
@@ -103,6 +104,8 @@ export default function Consola() {
         <StatCard label="Alumnos y socios activos" value={kpis.alumnos_activos} hint={`${kpis.inscripciones_mes} inscripciones este mes`} icon={<Users className="h-5 w-5" />} />
         <StatCard label="Ocupación de grupos" value={`${kpis.ocupacion_pct}%`} hint={`${kpis.reservas_hoy} reservas hoy`} icon={<CalendarCheck className="h-5 w-5" />} />
       </div>
+
+      {isManager && <PulsoFinanciero className="mt-6" />}
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         {isFrontOffice && (

@@ -105,9 +105,10 @@ export const MODULOS: Modulo[] = [
   {
     id: 'consola', titulo: 'Consola central', icon: 'LayoutDashboard', ruta: '/', grupo: 'operacion', roles: ['direccion', 'administracion', 'recepcion', 'coordinador'], mock: 'consola',
     muestra: ['Ingresos del mes', 'Socios activos', 'Adeudos', 'Ocupación'],
-    para: 'El resumen del club en una sola pantalla: ingresos, adeudos, ocupación y alertas.',
+    para: 'El resumen del club en una sola pantalla: ingresos, adeudos, ocupación, alertas y, para Dirección y Administración, cómo va el dinero.',
     pasos: [
-      { t: 'Lee las tarjetas de arriba', d: 'Ingresos del mes, socios activos, adeudos vencidos y entradas de hoy.' },
+      { t: 'Lee las tarjetas de arriba', d: 'Cobrado este mes, por cobrar, alumnos activos y ocupación de los grupos.' },
+      { t: 'Dirección y Administración: «Finanzas del club»', d: 'Cuánto le quedó al club el mes pasado y su margen, cómo va el mes en curso, lo que va del año contra el presupuesto y el cierre estimado del año con el pronóstico a 5 años. Abajo dice qué área dejó más, cuál no cubrió sus gastos y si falta cerrar el mes. «Ver finanzas» abre el detalle.' },
       { t: 'Revisa las alertas', d: 'Socios en riesgo de baja, facturas por timbrar, grupos llenos. Cada alerta trae su botón («Ver adeudos», «Ir a facturación», «Ver grupos»).' },
       { t: 'Usa los accesos rápidos', d: '«Registrar entrada», «Nueva familia», «Pasar lista» y «Reportes» están a un toque.' },
       { t: 'Gráficas por área', d: 'Ingresos por área y ocupación de los grupos del ciclo vigente.' },
@@ -466,13 +467,16 @@ export const MODULOS: Modulo[] = [
   {
     id: 'analiticas', titulo: 'Analíticas', icon: 'LineChart', ruta: '/analiticas', grupo: 'club', roles: ['direccion', 'administracion', 'coordinador'], mock: 'grafica',
     muestra: ['Altas', 'Bajas', 'Regresaron', 'Ocupación'],
-    para: 'Qué está pasando en el club y dónde conviene ajustar.',
+    para: 'Qué está pasando en el club y dónde conviene ajustar: socios y asistencia, y para Dirección y Administración, el dinero.',
     pasos: [
-      { t: 'Elige el periodo', d: '7 días, 30 días, 3 meses o 12 meses.' },
+      { t: 'Elige la vista', d: '«Socios y asistencia» o «Dinero» (solo Dirección y Administración).' },
+      { t: 'Elige el periodo', d: 'En «Socios y asistencia»: 7 días, 30 días, 3 meses o 12 meses, y el área.' },
       { t: 'Lee las señales', d: 'Altas, regresos y bajas; socios activos por mes; retención por generación.' },
       { t: 'Ocupación por día y hora', d: 'Lo oscuro es lo más lleno: útil para abrir o cerrar grupos.' },
       { t: 'Actúa', d: 'Desde «Dejaron de venir» toca «Enviar mensaje». Cada gráfica se descarga en CSV.' },
+      { t: 'Vista «Dinero»', d: 'Ingresos y utilidad de los últimos meses, ingreso por alumno, alumnos para cubrir gastos, utilidad de cada mes, utilidad por área, real contra presupuesto y el pronóstico a 5 años. «Qué dicen los números» explica en una frase lo importante.' },
     ],
+    tips: ['La vista «Dinero» usa los meses que ya terminaron y los mismos cálculos de Finanzas; los supuestos del pronóstico se cambian en Finanzas → Pronóstico a 5 años.'],
   },
   {
     id: 'reportes', titulo: 'Reportes', icon: 'BarChart3', ruta: '/reportes', grupo: 'club', roles: ['direccion', 'administracion', 'coordinador'], mock: 'tabla',
