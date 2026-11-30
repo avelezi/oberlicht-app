@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Banknote, Check, Plus, Repeat } from 'lucide-react';
 import { Alert, Badge, Button, Card, CardHeader, ConfirmFooter, EmptyState, Field, Input, Modal, PageHeader, Select, StatCard, Table, Tabs, Textarea } from '@/design-system';
 import { useAction, useAsync } from '@/lib/hooks';
+import { useAuth } from '@/lib/auth';
 import { supabase, must } from '@/lib/supabase';
 import { dateShort, downloadCsv, money0, money, todayMx } from '@/lib/format';
 import { ErrorBox, Loading } from '@/components/common';
@@ -168,6 +169,8 @@ function EditPayable({ value, onClose, onSaved }: { value: Partial<Payable>; onC
   const { busy, run } = useAction();
   const { data: sups } = useAsync(async () => (await must(supabase.from('suppliers').select('id, name').eq('active', true).order('name'))) as { id: string; name: string }[], []);
   const set = (key: keyof Payable, v: unknown) => setP((x) => ({ ...x, [key]: v }));
+  const { allDepartments } = useAuth();
+  const areas = allDepartments.filter((d) => d.is_area || d.code === 'cafeteria' || d.code === 'tienda');
   const locked = p.status === 'pagada' || p.status === 'cancelada';
   async function save() {
     if (!p.concept?.trim()) throw new Error('Escribe el concepto.');
@@ -175,7 +178,7 @@ function EditPayable({ value, onClose, onSaved }: { value: Partial<Payable>; onC
     if (!p.due_date) throw new Error('Elige la fecha de vencimiento.');
     const payload = {
       concept: p.concept.trim(), amount: Number(p.amount), due_date: p.due_date, category: p.category ?? 'otros', supplier_id: p.supplier_id || null,
-      payee: p.payee?.trim() || null, recurrence: p.recurrence ?? 'no', invoice_number: p.invoice_number?.trim() || null, notes: p.notes?.trim() || null,
+      payee: p.payee?.trim() || null, department: p.department || null, recurrence: p.recurrence ?? 'no', invoice_number: p.invoice_number?.trim() || null, notes: p.notes?.trim() || null,
       ...(yaPagada && !p.id ? { status: 'pagada', paid_on: p.due_date, paid_method: p.paid_method ?? 'transferencia' } : {}),
     };
     if (p.id) await must(supabase.from('payables').update(payload).eq('id', p.id).select()); else await must(supabase.from('payables').insert(payload).select());
@@ -198,6 +201,8 @@ function EditPayable({ value, onClose, onSaved }: { value: Partial<Payable>; onC
         <Field label="Proveedor registrado" hint="De Mantenimiento → Proveedores">{(f) => <Select {...f} value={p.supplier_id ?? ''} onChange={(e) => set('supplier_id', e.target.value)}>
           <option value="">— Ninguno —</option>{(sups ?? []).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</Select>}</Field>
         <Field label="O a quién se paga">{(f) => <Input {...f} value={p.payee ?? ''} onChange={(e) => set('payee', e.target.value)} placeholder="Ej. CFE, Nómina" />}</Field>
+        <Field label="Área" hint="Para la utilidad por área en Finanzas">{(f) => <Select {...f} value={p.department ?? ''} onChange={(e) => set('department', e.target.value)}>
+          <option value="">Todo el club (gasto general)</option>{areas.map((d) => <option key={d.code} value={d.code}>{d.name}</option>)}</Select>}</Field>
         <Field label="Factura (opcional)">{(f) => <Input {...f} value={p.invoice_number ?? ''} onChange={(e) => set('invoice_number', e.target.value)} />}</Field>
         <Field label="Notas">{(f) => <Textarea {...f} rows={1} value={p.notes ?? ''} onChange={(e) => set('notes', e.target.value)} />}</Field>
         {!p.id && (
