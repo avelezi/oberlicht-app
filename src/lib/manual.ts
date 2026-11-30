@@ -32,14 +32,14 @@ export const GRUPOS: { id: GrupoId; titulo: string; desc: string; color: string 
   { id: 'escuela', titulo: 'Escuela y avance', desc: 'Habilidades, boletas y certificados de los alumnos.', color: 'var(--ob-aqua-500)' },
   { id: 'crecer', titulo: 'Crecer y retener', desc: 'Prospectos, retención, encuestas, recordatorios y retos.', color: 'var(--ob-gold-500)' },
   { id: 'academia', titulo: 'Academia', desc: 'Rutinas con IA, biblioteca de ejercicios, programas, eventos y escuela de coaches.', color: 'var(--ob-brand-600)' },
-  { id: 'dinero', titulo: 'Dinero', desc: 'Cobros, flujo de caja, facturación, planes, punto de venta, inventario y promociones.', color: 'var(--ob-success-600)' },
+  { id: 'dinero', titulo: 'Dinero', desc: 'Cobros, flujo de caja, finanzas y pronóstico, facturación, planes, punto de venta, inventario y promociones.', color: 'var(--ob-success-600)' },
   { id: 'club', titulo: 'Administración del club', desc: 'Analíticas, reportes, avisos, mantenimiento, personal y configuración.', color: 'var(--ob-neutral-600)' },
   { id: 'portal', titulo: 'App de las familias', desc: 'Lo que ven y hacen los socios desde su celular.', color: 'var(--ob-aqua-500)' },
 ];
 
 export const ROLES_MANUAL: { id: AppRole; nombre: string; resumen: string }[] = [
   { id: 'direccion', nombre: 'Dirección', resumen: 'Ve todo el club: operación, dinero, academia y configuración.' },
-  { id: 'administracion', nombre: 'Administración', resumen: 'Cobros, flujo de caja, facturación, precios, socios y personal.' },
+  { id: 'administracion', nombre: 'Administración', resumen: 'Cobros, flujo de caja, finanzas, facturación, precios, socios y personal.' },
   { id: 'recepcion', nombre: 'Recepción', resumen: 'Entradas, cobros en mostrador, socios, prospectos y venta.' },
   { id: 'coordinador', nombre: 'Coordinación', resumen: 'Su departamento: grupos, lista, evaluaciones y revisión de rutinas.' },
   { id: 'coach', nombre: 'Coach / instructor', resumen: 'Mi día, pasar lista, evaluar, rutinas y escuela de coaches.' },
@@ -364,7 +364,50 @@ export const MODULOS: Modulo[] = [
       { t: '«Nueva cuenta por pagar»', d: 'Proveedor, monto y vencimiento. Al pagar: «Marcar pagada».' },
       { t: 'Lee el pronóstico', d: '«Próximas 8 semanas (estimado)» y «En qué se fue este mes».' },
     ],
-    tips: ['Las compras de Mantenimiento aparecen solas como cuentas por pagar.'],
+    tips: [
+      'Las compras de Mantenimiento aparecen solas como cuentas por pagar.',
+      'Al capturar una cuenta, elige su «Área» (natación, ballet…) si es solo de esa área; déjala en blanco si es del club en general. Así sale bien la utilidad por área en Finanzas.',
+    ],
+  },
+  {
+    id: 'finanzas', titulo: 'Finanzas: resumen y estado de resultados', icon: 'Calculator', ruta: '/finanzas', grupo: 'dinero', roles: MANAGER, mock: 'grafica',
+    muestra: ['Entró', 'Salió', 'Le quedó al club'],
+    para: 'Cuánto entra, en qué se va y cuánto le queda al club cada mes, en total y por área. Cuenta lo cobrado y lo pagado en el mes en que pasó.',
+    pasos: [
+      { t: 'Abre «Finanzas» en el grupo Dinero', d: 'Arriba eliges el año; en «Resumen», «Utilidad por área» y «Libro» también eliges el mes.' },
+      { t: 'Pestaña «Resumen»', d: 'Lo que entró, lo que salió, la utilidad y el margen. Debajo vienen avisos en lenguaje sencillo: gastos que se pasaron, áreas que no cubren sus gastos o un mes sin cerrar.' },
+      { t: 'Lee «Por alumno»', d: 'Ingreso y gasto por alumno, y cuántos alumnos necesitas para cubrir los gastos (punto de equilibrio).' },
+      { t: 'Pestaña «Estado de resultados»', d: '«Mes por mes» muestra el año con los meses que faltan estimados. «Real contra presupuesto» compara cada rubro del mes y lo acumulado. «Descargar» lo baja en Excel (CSV).' },
+      { t: 'Pestaña «Utilidad por área»', d: 'Qué deja cada área después de sus propios gastos y de su parte de los gastos generales (renta, luz, administración).' },
+      { t: '«Ajustes»', d: 'Pon el margen meta y elige cómo repartir los gastos generales: según lo que vende cada área o según sus alumnos.' },
+    ],
+    tips: ['Solo Dirección y Administración ven esta sección.', 'Para comparar, usa un mes terminado: el mes en curso cambia conforme entran cobros y se pagan cuentas.'],
+  },
+  {
+    id: 'presupuesto', titulo: 'Presupuesto y pronóstico a 5 años', icon: 'LineChart', ruta: '/finanzas', grupo: 'dinero', roles: MANAGER, mock: 'grafica',
+    muestra: ['2026', '2027', '2028', '2029', '2030'],
+    para: 'Pon la meta de cada mes y mira hacia dónde va el club los próximos 5 años. El pronóstico se actualiza solo con cada mes que termina.',
+    pasos: [
+      { t: 'Pestaña «Presupuesto»', d: 'Escribe un monto «al mes» por rubro y se llenan los 12 meses; con «Por mes» ajustas uno por uno. Toca «Guardar».' },
+      { t: 'Atajos del presupuesto', d: '«Sugerir con lo real» usa el promedio de los últimos 3 meses; «Copiar año anterior» trae el presupuesto del año pasado.' },
+      { t: 'Pestaña «Pronóstico a 5 años»', d: 'Los meses terminados son reales; desde el mes en curso es pronóstico. Las columnas con * son pronóstico.' },
+      { t: 'Ajusta los «Supuestos»', d: 'Por año: aumento de mensualidades e inscripciones, crecimiento de alumnos, inflación, aumento de sueldos y de la renta. El pronóstico cambia al instante; toca «Guardar» para que lo vean todos.' },
+      { t: 'Mes de aumentos y punto de partida', d: 'Elige en qué mes suben los precios (por ejemplo, enero o septiembre) y si el pronóstico parte del promedio de los últimos 3, 6 o 12 meses.' },
+      { t: '«Por año» o «Mes por mes»', d: 'Ve los 5 años juntos o un año mes por mes. «Descargar» lo baja en Excel (CSV).' },
+    ],
+    tips: ['Cada vez que se cierra un mes, ese mes pasa a real y los meses y años siguientes se recalculan con lo más reciente.'],
+  },
+  {
+    id: 'cierre', titulo: 'Otros ingresos, libro y cierre de mes', icon: 'BookOpen', ruta: '/finanzas', grupo: 'dinero', roles: MANAGER, mock: 'tabla',
+    muestra: ['Renta de alberca', '$8,500', 'Cerrado'],
+    para: 'Registra lo que no pasa por cobros, revisa todos los movimientos y cierra cada mes contra el banco.',
+    pasos: [
+      { t: 'Pestaña «Otros ingresos» → «Nuevo ingreso»', d: 'Eventos y torneos, renta de espacios, patrocinios u otros. Elige el área si es de una sola.' },
+      { t: 'Pestaña «Libro y cierre de mes»', d: 'Todos los cobros, ventas, otros ingresos y pagos del mes. Filtra o busca, y toca «Descargar para el contador».' },
+      { t: '«Cerrar mes»', d: 'Revisa la lista de pendientes, escribe el saldo real del banco y una nota. La app muestra la diferencia contra el saldo que calcula.' },
+      { t: 'Mes cerrado = protegido', d: 'Ya no se pueden cambiar pagos ni ingresos de ese mes. Si hay que corregir algo, Dirección toca «Reabrir mes» y escribe el motivo.' },
+    ],
+    tips: ['Cierra cada mes en los primeros días del siguiente: así el pronóstico a 5 años usa números revisados.'],
   },
   {
     id: 'facturacion', titulo: 'Facturación (CFDI 4.0)', icon: 'FileText', ruta: '/facturacion', grupo: 'dinero', roles: FRONT, mock: 'tabla',

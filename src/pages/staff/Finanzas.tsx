@@ -10,15 +10,16 @@ import { ErrorBox, Loading } from '@/components/common';
 import { GroupedBars, HBars } from '@/components/charts';
 import {
   GASTOS, GRUPOS_GASTO, INGRESOS, MESES, alumnosMes, k$, mesAnterior, mesKey, mesNombre, pct, presupuestoMes, totalesMes, utilidadPorArea,
-  type AlumnosRow, type BudgetRow, type Closing, type FinRow,
+  type AlumnosRow, type BudgetRow, type Closing, type FinRow, type PronosticoCfg,
 } from '@/lib/finanzas';
 import { EstadoResultados } from './fin/EstadoResultados';
 import { PorArea } from './fin/PorArea';
 import { Presupuesto } from './fin/Presupuesto';
 import { OtrosIngresos } from './fin/OtrosIngresos';
 import { LibroCierre } from './fin/LibroCierre';
+import { Pronostico } from './fin/Pronostico';
 
-export interface FinCfg { reparto: 'ingresos' | 'alumnos'; meta_margen_pct: number }
+export interface FinCfg { reparto: 'ingresos' | 'alumnos'; meta_margen_pct: number; pronostico?: PronosticoCfg }
 export interface FinData { rows: FinRow[]; alumnos: AlumnosRow[]; budget: BudgetRow[]; closings: Closing[]; cfg: FinCfg }
 
 /** Finanzas y contabilidad del club (Dirección y Administración). */
@@ -68,7 +69,7 @@ export default function Finanzas() {
 
       <Tabs className="mb-5" value={tab} onChange={setTab} items={[
         { id: 'resumen', label: 'Resumen' }, { id: 'estado', label: 'Estado de resultados' }, { id: 'areas', label: 'Utilidad por área' },
-        { id: 'presupuesto', label: 'Presupuesto' }, { id: 'otros', label: 'Otros ingresos' }, { id: 'libro', label: 'Libro y cierre de mes' },
+        { id: 'presupuesto', label: 'Presupuesto' }, { id: 'pronostico', label: 'Pronóstico a 5 años' }, { id: 'otros', label: 'Otros ingresos' }, { id: 'libro', label: 'Libro y cierre de mes' },
       ]} />
 
       {(tab === 'resumen' || tab === 'areas' || tab === 'libro') && (
@@ -84,6 +85,7 @@ export default function Finanzas() {
       {tab === 'estado' && <EstadoResultados d={data} year={year} />}
       {tab === 'areas' && <PorArea d={data} mes={mesSel} year={year} areas={areas} areaName={areaName} />}
       {tab === 'presupuesto' && <Presupuesto key={year} d={data} year={year} onSaved={reload} />}
+      {tab === 'pronostico' && <Pronostico d={data} onSaved={reload} />}
       {tab === 'otros' && <OtrosIngresos year={year} onChanged={reload} />}
       {tab === 'libro' && <LibroCierre d={data} mes={mesSel} year={year} areaName={areaName} onChanged={reload} />}
 
@@ -210,7 +212,7 @@ function AjustesModal({ cfg, onClose, onSaved }: { cfg: FinCfg; onClose: () => v
   return (
     <Modal open onClose={onClose} title="Ajustes de finanzas"
       footer={<ConfirmFooter onCancel={onClose} confirmLabel="Guardar" loading={busy} onConfirm={async () => {
-        const value = { reparto, meta_margen_pct: Math.max(0, Math.min(100, Number(meta) || 0)) };
+        const value = { ...cfg, reparto, meta_margen_pct: Math.max(0, Math.min(100, Number(meta) || 0)) };
         const ok = await run(() => must(supabase.from('settings').upsert({ key: 'finanzas', value, description: 'Finanzas: reparto de gastos generales y margen meta' }).select()), 'Ajustes guardados');
         if (ok) onSaved();
       }} />}>

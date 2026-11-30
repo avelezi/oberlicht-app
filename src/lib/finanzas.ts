@@ -36,7 +36,7 @@ export const mesNombre = (k: string) => `${MESES_LARGO[Number(k.slice(5, 7)) - 1
 export function mesAnterior(k: string) { const y = Number(k.slice(0, 4)), m = Number(k.slice(5, 7)); return m === 1 ? mesKey(y - 1, 12) : mesKey(y, m - 1); }
 
 export const pct = (a: number, b: number) => (b ? (a / b) * 100 : 0);
-export const k$ = (n: number) => (Math.abs(n) >= 1000 ? `${n < 0 ? '−' : ''}$${Math.round(Math.abs(n) / 1000)}k` : `$${Math.round(n)}`);
+export const k$ = (n: number) => (Math.abs(n) >= 1e6 ? `${n < 0 ? '−' : ''}$${(Math.abs(n) / 1e6).toFixed(1)}M` : Math.abs(n) >= 1000 ? `${n < 0 ? '−' : ''}$${Math.round(Math.abs(n) / 1000)}k` : `$${Math.round(n)}`);
 
 /** Totales de un mes: por rubro, por área y en conjunto. */
 export interface MesTotales {
@@ -97,4 +97,76 @@ export function estimadoMes(rows: FinRow[], budget: BudgetRow[], year: number, m
   const n = Math.max(1, ultimosReales.length);
   const div = (o: Record<string, number>) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v / n]));
   return { ing: div(t.ing), gas: div(t.gas), fuente: 'promedio' };
+}
+
+// ─────────────────────────────────────────────────────────────
+// Pronóstico a 5 años
+// ─────────────────────────────────────────────────────────────
+/** Supuestos de un año, en % anual. */
+export interface SupuestosAnio { precio: number; alumnos: number; inflacion: number; nomina: number; renta: number }
+export interface PronosticoCfg { mes_aumento: number; base_meses: number; anios: Record<string, Partial<SupuestosAnio>> }
+
+export const SUPUESTOS_DEF: SupuestosAnio = { precio: 6, alumnos: 5, inflacion: 4, nomina: 6, renta: 4 };
+export const PRONOSTICO_DEF: PronosticoCfg = { mes_aumento: 1, base_meses: 6, anios: {} };
+export const SUPUESTOS: { key: keyof SupuestosAnio; label: string; hint: string }[] = [
+  { key: 'precio', label: 'Aumento de mensualidades e inscripciones', hint: 'Cuánto suben los precios de membresías y clases' },
+  { key: 'alumnos', label: 'Crecimiento de alumnos', hint: 'Cuántos alumnos más (o menos, con signo −) al año' },
+  { key: 'inflacion', label: 'Inflación', hint: 'Servicios, alberca, insumos, publicidad, otros ingresos y gastos' },
+  { key: 'nomina', label: 'Aumento de sueldos', hint: 'Nómina y honorarios' },
+  { key: 'renta', label: 'Aumento de la renta', hint: 'Según el contrato del inmueble' },
+];
+export const supuestosAnio = (cfg: PronosticoCfg, y: number): SupuestosAnio => ({ ...SUPUESTOS_DEF, ...(cfg.anios[String(y)] ?? {}) });
+
+/** Qué supuesto mueve cada rubro y si además crece con los alumnos. */
+type Driver = 'precio' | 'inflacion' | 'nomina' | 'renta';
+const DRIVER_ING: Record<string, [Driver, boolean]> = {
+  mensualidades: ['precio', true], inscripciones: ['precio', true], descuentos: ['precio', true],
+  privadas: ['inflacion', true], sesiones: ['inflacion', true], barra_tienda: ['inflacion', true], casilleros: ['inflacion', true],
+};
+const DRIVER_GAS: Record<string, [Driver, boolean]> = { nomina: ['nomina', false], honorarios: ['nomina', false], renta: ['renta', false], insumos: ['inflacion', true] };
+
+export interface MesPron { key: string; ing: Record<string, number>; gas: Record<string, number>; alumnos: number; real: boolean }
+
+const sigMes = (k: string) => { const y = Number(k.slice(0, 4)), m = Number(k.slice(5, 7)); return m === 12 ? mesKey(y + 1, 1) : mesKey(y, m + 1); };
+
+/**
+ * Meses terminados = lo real. El mes en curso y los siguientes = pronóstico.
+ * El punto de partida es el promedio de los últimos meses terminados (solo los que ya tienen ingresos y gastos),
+ * así que cada mes que termina y se cierra, el pronóstico se vuelve a calcular con lo más reciente.
+ * Los aumentos de precio, sueldos, renta e inflación se aplican en el «mes de aumentos» de cada año;
+ * el crecimiento de alumnos se reparte mes a mes.
+ */
+export function pronostico(rows: FinRow[], alumnos: AlumnosRow[], hoyMes: string, years: number[], cfg: PronosticoCfg): { meses: MesPron[]; base: string[] } {
+  const conIng = new Set(rows.filter((r) => r.tipo === 'ingreso').map((r) => r.mes));
+  const conGas = new Set(rows.filter((r) => r.tipo === 'egreso').map((r) => r.mes));
+  const completos = [...conIng].filter((m) => m < hoyMes && conGas.has(m)).sort();
+  const base = completos.slice(-Math.max(1, cfg.base_meses));
+  const t = totalesMes(rows, base);
+  const n = Math.max(1, base.length);
+  const ultimo = base[base.length - 1];
+  const alumnosBase = ultimo ? alumnosMes(alumnos, ultimo) : 0;
+
+  const meses: MesPron[] = [];
+  const f: Record<Driver, number> = { precio: 1, inflacion: 1, nomina: 1, renta: 1 };
+  let fa = 1, cur = hoyMes;
+  const fin = mesKey(years[years.length - 1], 12);
+  // Meses reales del primer año
+  for (let m = 1; m <= 12; m++) {
+    const k = mesKey(years[0], m);
+    if (k >= hoyMes) break;
+    const tm = totalesMes(rows, k);
+    meses.push({ key: k, ing: tm.ing, gas: tm.gas, alumnos: alumnosMes(alumnos, k), real: true });
+  }
+  while (cur <= fin) {
+    const y = Number(cur.slice(0, 4)), s = supuestosAnio(cfg, y);
+    fa *= Math.pow(1 + s.alumnos / 100, 1 / 12);
+    if (Number(cur.slice(5, 7)) === cfg.mes_aumento) for (const d of Object.keys(f) as Driver[]) f[d] *= 1 + s[d] / 100;
+    if (y >= years[0]) {
+      const proj = (o: Record<string, number>, drv: Record<string, [Driver, boolean]>) =>
+        Object.fromEntries(Object.entries(o).map(([r, v]) => { const [d, al] = drv[r] ?? ['inflacion', false]; return [r, (v / n) * f[d] * (al ? fa : 1)]; }));
+      meses.push({ key: cur, ing: proj(t.ing, DRIVER_ING), gas: proj(t.gas, DRIVER_GAS), alumnos: Math.round(alumnosBase * fa), real: false });
+    }
+    cur = sigMes(cur);
+  }
+  return { meses, base };
 }
