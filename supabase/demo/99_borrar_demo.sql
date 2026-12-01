@@ -1,6 +1,6 @@
 -- ════════════════════════════════════════════════════════════════════
 -- Borra TODOS los datos de demostración (01_personal_demo.sql, 02_datos_demo.sql, 03_demo_escuela_y_progreso.sql,
--- 04_demo_encuestas_puntos_flujo.sql y 05_demo_academia.sql).
+-- 04_demo_encuestas_puntos_flujo.sql, 05_demo_academia.sql y 06_demo_finanzas.sql).
 -- No toca familias, personal ni catálogo reales: solo lo marcado como demo
 -- (familias DEMO-###, correos @demo.oberlicht.mx y los ids en settings 'demo_data').
 -- ════════════════════════════════════════════════════════════════════
@@ -18,9 +18,21 @@ begin
   delete from public.sales where id in (select (jsonb_array_elements_text(ids->'sales'))::uuid);
   delete from public.invoices where id in (select (jsonb_array_elements_text(ids->'invoices'))::uuid);
 
+  -- Finanzas (06_demo_finanzas.sql). El candado de meses cerrados se apaga mientras se borra lo demo.
+  delete from public.month_closings where month in (select jsonb_array_elements_text(coalesce(reg->'cierres_demo', '[]')));
+  update public.settings
+     set value = jsonb_set(value, '{pronostico,conceptos}', coalesce((select jsonb_agg(c) from jsonb_array_elements(value->'pronostico'->'conceptos') c where not coalesce((c->>'demo')::boolean, false)), '[]'))
+   where key = 'finanzas' and jsonb_typeof(value->'pronostico'->'conceptos') = 'array';
+  if coalesce((reg->>'presupuesto_demo')::boolean, false) then delete from public.budget_lines where year = 2026; end if;
+  alter table public.payables disable trigger candado_mes_payables;
+  alter table public.other_income disable trigger candado_mes_otros;
+  delete from public.other_income where id in (select (jsonb_array_elements_text(ids->'other_income'))::uuid);
+
   -- Encuestas, puntos y flujo (04_demo_encuestas_puntos_flujo.sql). Respuestas y puntos se van con las familias.
   delete from public.payables where id in (select (jsonb_array_elements_text(ids->'payables'))::uuid);
   delete from public.surveys where id in (select (jsonb_array_elements_text(ids->'surveys'))::uuid);
+  alter table public.payables enable trigger candado_mes_payables;
+  alter table public.other_income enable trigger candado_mes_otros;
   if coalesce((reg->>'flujo_saldo_demo')::boolean, false) then
     update public.settings set value = value || '{"saldo_inicial":null,"fecha_saldo":null}' where key = 'flujo';
   end if;

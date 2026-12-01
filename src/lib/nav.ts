@@ -33,6 +33,7 @@ const I = {
   retencion:   { id: 'retencion', label: 'Retención', icon: 'HeartHandshake', href: '/retencion' },
   encuestas:   { id: 'encuestas', label: 'Satisfacción (encuestas)', icon: 'Smile', href: '/encuestas' },
   flujo:       { id: 'flujo', label: 'Flujo de caja y pagos', icon: 'Banknote', href: '/flujo' },
+  finanzas:    { id: 'finanzas', label: 'Finanzas y contabilidad', icon: 'Calculator', href: '/finanzas' },
   mant:        { id: 'mant', label: 'Mantenimiento', icon: 'Wrench', href: '/mantenimiento' },
   misclases:   { id: 'misclases', label: 'Clases e inscripciones', icon: 'CalendarDays', href: '/mis-clases' },
   misreservas: { id: 'reservas', label: 'Reservar', icon: 'CalendarCheck', href: '/reservas' },
@@ -66,13 +67,13 @@ function navBase(role: AppRole, depts: DeptCode[]): NavGroup[] {
         { label: 'Operación', items: [I.entrada, I.socios, I.niveles, I.clases, I.reservas, I.asistencia, I.evaluar, I.privadas, I.casilleros] },
         { label: 'Crecer', items: [I.prospectos, I.retencion, I.encuestas, I.progresoclub] },
         { label: 'Academia', items: [I.rutinas, I.biblioteca, I.programas, I.eventos, I.escuela] },
-        { label: 'Dinero', items: [I.cobros, I.flujo, I.facturas, I.planes, I.ventas, I.productos, I.cupones] },
+        { label: 'Dinero', items: [I.finanzas, I.cobros, I.flujo, I.facturas, I.planes, I.ventas, I.productos, I.cupones] },
         { label: 'Club', items: [I.analiticas, I.recordatorios, I.mant, I.reportes, I.avisos, I.personal, I.ajustes] },
       ];
     case 'administracion':
       return [
         { items: [I.consola] },
-        { label: 'Dinero', items: [I.cobros, I.flujo, I.facturas, I.planes, I.ventas, I.productos, I.cupones] },
+        { label: 'Dinero', items: [I.finanzas, I.cobros, I.flujo, I.facturas, I.planes, I.ventas, I.productos, I.cupones] },
         { label: 'Socios', items: [I.socios, I.prospectos, I.retencion, I.encuestas, I.progresoclub, I.niveles, I.privadas, I.casilleros, I.recordatorios] },
         { label: 'Academia', items: [I.rutinas, I.biblioteca, I.programas, I.eventos, I.escuela] },
         { label: 'Club', items: [I.analiticas, I.mant, I.reportes, I.avisos, I.personal, I.ajustes] },
@@ -138,7 +139,7 @@ const SHORT: Record<string, string> = {
   inicio: 'Inicio', entrada: 'Entrada', socios: 'Socios', cobros: 'Cobros', analiticas: 'Analíticas', ventas: 'Venta',
   asistencia: 'Lista', niveles: 'Grupos', clases: 'Horario', privadas: 'Privadas', productos: 'Inventario', avisos: 'Avisos',
   mant: 'Mantenim.', rutinas: 'Rutinas', biblioteca: 'Biblioteca', eventos: 'Eventos', escuela: 'Escuela', encasa: 'En casa', misclases: 'Clases', reservas: 'Reservar', mispagos: 'Pagos',
-  evaluar: 'Evaluar', manual: 'Manual', prospectos: 'Prospectos', retencion: 'Retención', encuestas: 'Encuestas', flujo: 'Flujo', progreso: 'Progreso', progresoclub: 'Retos',
+  evaluar: 'Evaluar', manual: 'Manual', prospectos: 'Prospectos', retencion: 'Retención', encuestas: 'Encuestas', flujo: 'Flujo', finanzas: 'Finanzas', progreso: 'Progreso', progresoclub: 'Retos',
 };
 
 export function tabsFor(role: AppRole, groups: NavGroup[]): NavItem[] {

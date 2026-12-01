@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { AlertTriangle, CalendarCheck, ClipboardCheck, FileText, ScanLine, TrendingUp, UserPlus, Users, Wallet, BellRing, KeyRound, ShoppingCart, Wrench } from 'lucide-react';
 import { AtRiskCard } from '@/components/AtRiskCard';
+import { PulsoFinanciero } from '@/components/FinanzasPulso';
 import { Alert, Button, Card, CardHeader, PageHeader, StatCard } from '@/design-system';
 import { useAuth, deptName } from '@/lib/auth';
 import { useAsync } from '@/lib/hooks';
@@ -104,6 +105,8 @@ export default function Consola() {
         <StatCard label="Ocupación de grupos" value={`${kpis.ocupacion_pct}%`} hint={`${kpis.reservas_hoy} reservas hoy`} icon={<CalendarCheck className="h-5 w-5" />} />
       </div>
 
+      {isManager && <PulsoFinanciero className="mt-6" />}
+
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         {isFrontOffice && (
           <Card>
@@ -131,7 +134,7 @@ export default function Consola() {
             <CardHeader title="Cobros de los últimos 14 días" description="Todo lo registrado en recepción y en línea." />
             <div className="flex h-40 items-end gap-1.5" role="img" aria-label="Gráfica de cobros diarios">
               {daily.map((d) => (
-                <div key={d.day} className="group relative flex flex-1 flex-col items-center justify-end">
+                <div key={d.day} className="group relative flex h-full flex-1 flex-col items-center justify-end">
                   <div className="w-full rounded-t bg-primary opacity-80 transition group-hover:opacity-100 group-hover:bg-primary" style={{ height: `${Math.max(2, (Number(d.total) / maxDaily) * 100)}%` }} />
                   <span className="pointer-events-none absolute -top-8 hidden whitespace-nowrap rounded bg-neutral-900 px-2 py-1 text-xs text-white group-hover:block">
                     {d.day.slice(8)}/{d.day.slice(5, 7)} · {money0(d.total)}
