@@ -387,16 +387,19 @@ export const MODULOS: Modulo[] = [
   {
     id: 'presupuesto', titulo: 'Presupuesto y pronóstico a 5 años', icon: 'LineChart', ruta: '/finanzas', grupo: 'dinero', roles: MANAGER, mock: 'grafica',
     muestra: ['2026', '2027', '2028', '2029', '2030'],
-    para: 'Pon la meta de cada mes y mira hacia dónde va el club los próximos 5 años. El pronóstico se actualiza solo con cada mes que termina.',
+    para: 'Pon la meta de cada mes y mira hacia dónde va el club los próximos 5 años, con gastos extraordinarios y préstamos, y si alcanza el efectivo. El pronóstico se actualiza solo con cada mes que termina.',
     pasos: [
       { t: 'Pestaña «Presupuesto»', d: 'Escribe un monto «al mes» por rubro y se llenan los 12 meses; con «Por mes» ajustas uno por uno. Toca «Guardar».' },
       { t: 'Atajos del presupuesto', d: '«Sugerir con lo real» usa el promedio de los últimos 3 meses; «Copiar año anterior» trae el presupuesto del año pasado.' },
       { t: 'Pestaña «Pronóstico a 5 años»', d: 'Los meses terminados son reales; desde el mes en curso es pronóstico. Las columnas con * son pronóstico.' },
       { t: 'Ajusta los «Supuestos»', d: 'Por año: aumento de mensualidades e inscripciones, crecimiento de alumnos, inflación, aumento de sueldos y de la renta. El pronóstico cambia al instante; toca «Guardar» para que lo vean todos.' },
       { t: 'Mes de aumentos y punto de partida', d: 'Elige en qué mes suben los precios (por ejemplo, enero o septiembre) y si el pronóstico parte del promedio de los últimos 3, 6 o 12 meses.' },
-      { t: '«Por año» o «Mes por mes»', d: 'Ve los 5 años juntos o un año mes por mes. «Descargar» lo baja en Excel (CSV).' },
+      { t: '«Conceptos y montos»: cambia un monto', d: 'Junto al promedio real de cada concepto escribe el monto al mes con el que quieres pronosticar (por ejemplo, la nueva renta). Vacío usa el promedio; «Quitar» lo regresa.' },
+      { t: '«Agregar concepto»: gastos, ingresos y préstamos extraordinarios', d: 'Elige Gasto, Ingreso o Préstamo, ponle nombre, monto y mes, y si es una vez, cada mes o cada año. En un préstamo pon tasa y plazo: la app calcula el pago mensual. «Editar» o el bote de basura para cambiarlo o quitarlo.' },
+      { t: '«¿Alcanza el efectivo?»', d: 'Muestra el efectivo en el banco mes a mes. Pon el «Efectivo mínimo» que quieres tener siempre; si en algún mes baja, te dice cuándo y cuánto financiamiento necesitarías. Parte del saldo del último cierre o del que captures.' },
+      { t: '«Por año» o «Mes por mes»', d: 'Ve los 5 años juntos o un año mes por mes, con préstamos, pagos y efectivo al final. «Descargar» lo baja en Excel (CSV).' },
     ],
-    tips: ['Cada vez que se cierra un mes, ese mes pasa a real y los meses y años siguientes se recalculan con lo más reciente.'],
+    tips: ['Cada vez que se cierra un mes, ese mes pasa a real y los meses y años siguientes se recalculan con lo más reciente.', 'Para saber si conviene un crédito: agrega el gasto grande, revisa si «No alcanza» y prueba un préstamo hasta que el aviso diga «El efectivo alcanza». Toca «Guardar» para conservarlo.', 'Los conceptos que dicen «(ejemplo)» son de demostración; bórralos cuando cargues los reales.'],
   },
   {
     id: 'cierre', titulo: 'Otros ingresos, libro y cierre de mes', icon: 'BookOpen', ruta: '/finanzas', grupo: 'dinero', roles: MANAGER, mock: 'tabla',

@@ -141,6 +141,17 @@ begin
                     from (select fm.tipo, fm.monto from public.flujo_movimientos(mm::date, (mm + interval '1 month')::date - 1) fm) t) x
   on conflict (month) do nothing;
 
+  -- Pronóstico: conceptos extraordinarios de ejemplo (gasto, préstamo e ingreso) y efectivo mínimo.
+  insert into public.settings (key, value) values ('finanzas', '{}') on conflict (key) do nothing;
+  update public.settings
+     set value = jsonb_set(value, '{pronostico}', coalesce(value->'pronostico', '{}')
+                 || jsonb_build_object('saldo_minimo', coalesce((value->'pronostico'->>'saldo_minimo')::numeric, 150000),
+                      'conceptos', coalesce((select jsonb_agg(c) from jsonb_array_elements(value->'pronostico'->'conceptos') c where not coalesce((c->>'demo')::boolean, false)), '[]')
+                      || '[{"id":"demo-rem","tipo":"gasto","nombre":"Remodelación de vestidores (ejemplo)","monto":900000,"desde":"2027-07","repetir":"una","demo":true},
+                           {"id":"demo-cre","tipo":"prestamo","nombre":"Crédito bancario para remodelación (ejemplo)","monto":300000,"desde":"2027-06","tasa":14,"plazo":36,"repetir":"una","demo":true},
+                           {"id":"demo-tor","tipo":"ingreso","nombre":"Torneo regional anual (ejemplo)","monto":60000,"desde":"2027-03","repetir":"anual","demo":true}]'::jsonb))
+   where key = 'finanzas';
+
   update public.settings
      set value = jsonb_set(jsonb_set(value, '{ids,payables}', coalesce(value->'ids'->'payables', '[]') || v_pay), '{ids,other_income}', v_inc)
                  || '{"finanzas": true, "cierres_demo": ["2026-09", "2026-10"]}'

@@ -20,6 +20,9 @@ begin
 
   -- Finanzas (06_demo_finanzas.sql). El candado de meses cerrados se apaga mientras se borra lo demo.
   delete from public.month_closings where month in (select jsonb_array_elements_text(coalesce(reg->'cierres_demo', '[]')));
+  update public.settings
+     set value = jsonb_set(value, '{pronostico,conceptos}', coalesce((select jsonb_agg(c) from jsonb_array_elements(value->'pronostico'->'conceptos') c where not coalesce((c->>'demo')::boolean, false)), '[]'))
+   where key = 'finanzas' and jsonb_typeof(value->'pronostico'->'conceptos') = 'array';
   if coalesce((reg->>'presupuesto_demo')::boolean, false) then delete from public.budget_lines where year = 2026; end if;
   alter table public.payables disable trigger candado_mes_payables;
   alter table public.other_income disable trigger candado_mes_otros;

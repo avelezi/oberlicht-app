@@ -104,7 +104,29 @@ export function estimadoMes(rows: FinRow[], budget: BudgetRow[], year: number, m
 // ─────────────────────────────────────────────────────────────
 /** Supuestos de un año, en % anual. */
 export interface SupuestosAnio { precio: number; alumnos: number; inflacion: number; nomina: number; renta: number }
-export interface PronosticoCfg { mes_aumento: number; base_meses: number; anios: Record<string, Partial<SupuestosAnio>> }
+/** Concepto extraordinario del pronóstico: ingreso o gasto no programado, o un préstamo. Montos fijos (no crecen con la inflación). */
+export interface Concepto {
+  id: string; nombre: string; tipo: 'ingreso' | 'gasto' | 'prestamo'; monto: number; desde: string;
+  repetir: 'una' | 'mensual' | 'anual'; hasta?: string | null; tasa?: number; plazo?: number; demo?: boolean;
+}
+export interface PronosticoCfg {
+  mes_aumento: number; base_meses: number; anios: Record<string, Partial<SupuestosAnio>>;
+  /** Monto al mes de partida por concepto (`ingreso:mensualidades`, `gasto:renta`); reemplaza el promedio real. */
+  montos?: Record<string, number>;
+  conceptos?: Concepto[];
+  /** Efectivo mínimo que el club quiere tener siempre en el banco. */
+  saldo_minimo?: number;
+  /** Efectivo de partida capturado a mano (si no, se usa el saldo del banco del último mes cerrado). */
+  saldo_partida?: { mes: string; monto: number } | null;
+}
+export const TIPO_CONCEPTO: Record<Concepto['tipo'], string> = { ingreso: 'Ingreso extraordinario', gasto: 'Gasto extraordinario', prestamo: 'Préstamo o crédito' };
+export const REPETIR: Record<Concepto['repetir'], string> = { una: 'Una sola vez', mensual: 'Cada mes', anual: 'Cada año' };
+/** Pago mensual fijo de un préstamo (amortización con pagos iguales). */
+export function cuotaPrestamo(monto: number, tasaAnual = 0, plazo = 12) {
+  const n = Math.max(1, plazo), r = (tasaAnual || 0) / 1200;
+  return r ? (monto * r) / (1 - Math.pow(1 + r, -n)) : monto / n;
+}
+const mesesEntre = (a: string, b: string) => (Number(b.slice(0, 4)) - Number(a.slice(0, 4))) * 12 + Number(b.slice(5, 7)) - Number(a.slice(5, 7));
 
 export const SUPUESTOS_DEF: SupuestosAnio = { precio: 6, alumnos: 5, inflacion: 4, nomina: 6, renta: 4 };
 export const PRONOSTICO_DEF: PronosticoCfg = { mes_aumento: 1, base_meses: 6, anios: {} };
@@ -125,7 +147,7 @@ const DRIVER_ING: Record<string, [Driver, boolean]> = {
 };
 const DRIVER_GAS: Record<string, [Driver, boolean]> = { nomina: ['nomina', false], honorarios: ['nomina', false], renta: ['renta', false], insumos: ['inflacion', true] };
 
-export interface MesPron { key: string; ing: Record<string, number>; gas: Record<string, number>; alumnos: number; real: boolean }
+export interface MesPron { key: string; ing: Record<string, number>; gas: Record<string, number>; alumnos: number; real: boolean; prestamo: number; pago: number }
 
 const sigMes = (k: string) => { const y = Number(k.slice(0, 4)), m = Number(k.slice(5, 7)); return m === 12 ? mesKey(y + 1, 1) : mesKey(y, m + 1); };
 
@@ -136,13 +158,20 @@ const sigMes = (k: string) => { const y = Number(k.slice(0, 4)), m = Number(k.sl
  * Los aumentos de precio, sueldos, renta e inflación se aplican en el «mes de aumentos» de cada año;
  * el crecimiento de alumnos se reparte mes a mes.
  */
-export function pronostico(rows: FinRow[], alumnos: AlumnosRow[], hoyMes: string, years: number[], cfg: PronosticoCfg): { meses: MesPron[]; base: string[] } {
+export function pronostico(rows: FinRow[], alumnos: AlumnosRow[], hoyMes: string, years: number[], cfg: PronosticoCfg): { meses: MesPron[]; base: string[]; promedio: { ing: Record<string, number>; gas: Record<string, number> } } {
   const conIng = new Set(rows.filter((r) => r.tipo === 'ingreso').map((r) => r.mes));
   const conGas = new Set(rows.filter((r) => r.tipo === 'egreso').map((r) => r.mes));
   const completos = [...conIng].filter((m) => m < hoyMes && conGas.has(m)).sort();
   const base = completos.slice(-Math.max(1, cfg.base_meses));
   const t = totalesMes(rows, base);
   const n = Math.max(1, base.length);
+  const prom = { ing: Object.fromEntries(Object.entries(t.ing).map(([k, v]) => [k, v / n])), gas: Object.fromEntries(Object.entries(t.gas).map(([k, v]) => [k, v / n])) };
+  // Montos de partida editados a mano (al mes) reemplazan el promedio real
+  for (const [k, v] of Object.entries(cfg.montos ?? {})) {
+    const [tipo, r] = k.split(':');
+    (tipo === 'ingreso' ? t.ing : t.gas)[r] = Number(v) * n;
+  }
+  const conceptos = cfg.conceptos ?? [];
   const ultimo = base[base.length - 1];
   const alumnosBase = ultimo ? alumnosMes(alumnos, ultimo) : 0;
 
@@ -155,7 +184,7 @@ export function pronostico(rows: FinRow[], alumnos: AlumnosRow[], hoyMes: string
     const k = mesKey(years[0], m);
     if (k >= hoyMes) break;
     const tm = totalesMes(rows, k);
-    meses.push({ key: k, ing: tm.ing, gas: tm.gas, alumnos: alumnosMes(alumnos, k), real: true });
+    meses.push({ key: k, ing: tm.ing, gas: tm.gas, alumnos: alumnosMes(alumnos, k), real: true, prestamo: 0, pago: 0 });
   }
   while (cur <= fin) {
     const y = Number(cur.slice(0, 4)), s = supuestosAnio(cfg, y);
@@ -164,9 +193,24 @@ export function pronostico(rows: FinRow[], alumnos: AlumnosRow[], hoyMes: string
     if (y >= years[0]) {
       const proj = (o: Record<string, number>, drv: Record<string, [Driver, boolean]>) =>
         Object.fromEntries(Object.entries(o).map(([r, v]) => { const [d, al] = drv[r] ?? ['inflacion', false]; return [r, (v / n) * f[d] * (al ? fa : 1)]; }));
-      meses.push({ key: cur, ing: proj(t.ing, DRIVER_ING), gas: proj(t.gas, DRIVER_GAS), alumnos: Math.round(alumnosBase * fa), real: false });
+      const ing = proj(t.ing, DRIVER_ING), gas = proj(t.gas, DRIVER_GAS);
+      let prestamo = 0, pago = 0;
+      for (const c of conceptos) {
+        const m = Number(c.monto) || 0;
+        if (!m || !c.desde) continue;
+        if (c.tipo === 'prestamo') {
+          if (cur === c.desde) prestamo += m;
+          const k = mesesEntre(c.desde, cur);
+          if (k >= 1 && k <= (c.plazo || 12)) pago += cuotaPrestamo(m, c.tasa, c.plazo || 12);
+          continue;
+        }
+        const enRango = cur >= c.desde && (!c.hasta || cur <= c.hasta);
+        const toca = c.repetir === 'una' ? cur === c.desde : c.repetir === 'mensual' ? enRango : enRango && cur.slice(5, 7) === c.desde.slice(5, 7);
+        if (toca) (c.tipo === 'ingreso' ? ing : gas)['x:' + c.id] = ((c.tipo === 'ingreso' ? ing : gas)['x:' + c.id] ?? 0) + m;
+      }
+      meses.push({ key: cur, ing, gas, alumnos: Math.round(alumnosBase * fa), real: false, prestamo, pago });
     }
     cur = sigMes(cur);
   }
-  return { meses, base };
+  return { meses, base, promedio: prom };
 }
