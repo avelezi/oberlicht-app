@@ -136,15 +136,15 @@ function ModuloTabs({ entrada, activa, onIr }: { entrada: Entrada; activa?: stri
   // En celular, la pestaña activa siempre queda a la vista
   useEffect(() => { document.querySelector('[data-tab-activa="1"]')?.scrollIntoView({ block: 'nearest', inline: 'center' }); }, [activa]);
   return (
-    <nav aria-label={`Pantallas de ${entrada.label}`} className="-mx-4 mb-4 flex items-center gap-3 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-      <span className="hidden shrink-0 text-xs font-bold uppercase tracking-wider text-fg-muted lg:block">{entrada.label}</span>
-      <ul className="flex w-max gap-1 rounded-full bg-surface-sunken p-1">
+    <nav aria-label={`Pantallas de ${entrada.label}`} className="ob-noscroll -mx-4 mb-5 flex items-center gap-3 overflow-x-auto px-4 py-1 sm:mx-0 sm:px-0">
+      <span className="hidden shrink-0 text-xs font-bold uppercase tracking-wider text-primary lg:block">{entrada.label}</span>
+      <ul className="ob-tabbar flex w-max gap-1.5 rounded-2xl p-1.5">
         {entrada.paginas.map((p) => {
           const on = p.id === activa;
           return (
             <li key={p.id}>
               <a href={p.href} title={p.label} data-tab-activa={on ? '1' : undefined} onClick={(e) => { e.preventDefault(); onIr(p.href); }} aria-current={on ? 'page' : undefined}
-                className={`flex min-h-[40px] items-center gap-2 whitespace-nowrap rounded-full px-3.5 text-[15px] font-semibold transition-colors ${on ? 'bg-surface text-primary shadow-xs ring-1 ring-border' : 'text-fg-muted hover:text-fg'}`}>
+                className="ob-tab flex min-h-[42px] items-center gap-2 whitespace-nowrap rounded-xl px-4 text-[15px] font-semibold">
                 <NavIcon name={p.icon} /> {p.corto}
               </a>
             </li>
