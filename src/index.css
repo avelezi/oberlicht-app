@@ -114,3 +114,10 @@ button { transition: transform .1s ease, background-color .15s ease, color .15s 
   .print-area { position: absolute; inset: 0 auto auto 0; width: 100%; max-width: none; box-shadow: none; border: 0; }
   .no-print { display: none !important; }
 }
+
+/* Manual de uso: zona resaltada en las maquetas y aparición de la guía flotante */
+.ob-manual-hl { box-shadow: 0 0 0 3px var(--ob-gold-400), 0 0 0 7px color-mix(in srgb, var(--ob-gold-400) 35%, transparent); animation: ob-manual-pulse 1.6s ease-in-out infinite; z-index: 1; }
+@keyframes ob-manual-pulse { 50% { box-shadow: 0 0 0 3px var(--ob-gold-400), 0 0 0 11px color-mix(in srgb, var(--ob-gold-400) 10%, transparent); } }
+.ob-guia { animation: ob-guia-in .25s cubic-bezier(.2,.8,.2,1); }
+@keyframes ob-guia-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ob-manual-hl, .ob-guia { animation: none; } }

@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { CheckCircle2, Download, Share, MoreVertical, PlusSquare, Monitor } from 'lucide-react';
 import { Alert, Button, Card, Segmented } from '@/design-system';
 import { platform, useInstall, type Platform } from '@/lib/install';
-import { ThemePicker } from '@/components/AppControls';
+import { Creditos, ThemePicker } from '@/components/AppControls';
 import logoClaro from '@/design-system/assets/oberlicht-logo-fondo-claro.png';
 import logoOscuro from '@/design-system/assets/oberlicht-logo-fondo-oscuro.png';
 import { useTheme } from '@/lib/theme';
@@ -108,6 +108,7 @@ export default function Instalar() {
       </Card>
 
       <div className="mt-8 text-center"><Button variant="ghost" onClick={() => nav('/')}>Ir a la plataforma</Button></div>
+      <Creditos />
     </div>
   );
 }

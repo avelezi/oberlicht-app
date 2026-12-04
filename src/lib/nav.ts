@@ -46,11 +46,17 @@ const I = {
   eventos:     { id: 'eventos', label: 'Eventos y competencias', icon: 'CalendarHeart', href: '/eventos' },
   escuela:     { id: 'escuela', label: 'Escuela de coaches', icon: 'GraduationCap', href: '/escuela-coaches' },
   encasa:      { id: 'encasa', label: 'En casa y eventos', icon: 'House', href: '/en-casa' },
+  manual:      { id: 'manual', label: 'Manual de uso', icon: 'BookOpenCheck', href: '/manual' },
 } satisfies Record<string, NavItem>;
 
 const BOOKABLE: DeptCode[] = ['oberfit', 'terapia', 'nutricion', 'natacion'];
 
+/** Todos los roles ven el «Manual de uso» al final de su menú. */
 export function navFor(role: AppRole, depts: DeptCode[]): NavGroup[] {
+  return [...navBase(role, depts), { label: 'Ayuda', items: [I.manual] }];
+}
+
+function navBase(role: AppRole, depts: DeptCode[]): NavGroup[] {
   const book = depts.some((d) => BOOKABLE.includes(d)) ? [I.reservas] : [];
   const pool = depts.includes('natacion') || depts.includes('mantenimiento') ? [I.mant] : [];
   switch (role) {
@@ -132,7 +138,7 @@ const SHORT: Record<string, string> = {
   inicio: 'Inicio', entrada: 'Entrada', socios: 'Socios', cobros: 'Cobros', analiticas: 'Analíticas', ventas: 'Venta',
   asistencia: 'Lista', niveles: 'Grupos', clases: 'Horario', privadas: 'Privadas', productos: 'Inventario', avisos: 'Avisos',
   mant: 'Mantenim.', rutinas: 'Rutinas', biblioteca: 'Biblioteca', eventos: 'Eventos', escuela: 'Escuela', encasa: 'En casa', misclases: 'Clases', reservas: 'Reservar', mispagos: 'Pagos',
-  evaluar: 'Evaluar', prospectos: 'Prospectos', retencion: 'Retención', encuestas: 'Encuestas', flujo: 'Flujo', progreso: 'Progreso', progresoclub: 'Retos',
+  evaluar: 'Evaluar', manual: 'Manual', prospectos: 'Prospectos', retencion: 'Retención', encuestas: 'Encuestas', flujo: 'Flujo', progreso: 'Progreso', progresoclub: 'Retos',
 };
 
 export function tabsFor(role: AppRole, groups: NavGroup[]): NavItem[] {
