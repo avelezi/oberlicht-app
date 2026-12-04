@@ -4,6 +4,7 @@ import { Alert, Badge, Button, Card, CardHeader, EmptyState, Field, Input, Modal
 import { useAuth, deptName } from '@/lib/auth';
 import { useAction, useAsync, useToast } from '@/lib/hooks';
 import { supabase, must } from '@/lib/supabase';
+import { registrarUso } from '@/lib/uso';
 import { dateShort } from '@/lib/format';
 import { DISCIPLINAS, ESTADO_RUTINA, edadTexto, rutinaPorReglas, type BloqueRutina, type Ejercicio, type Rutina } from '@/lib/academia';
 import type { DeptCode } from '@/lib/types';
@@ -112,16 +113,17 @@ function PedirRutina({ ejercicios, niveles, areas, onClose, onListo }: { ejercic
         }
       }
       const body = { department: area, level_name: lv?.name, group_name: g?.name, age_min: Number(edad.min), age_max: Number(edad.max), minutes: Number(min), request: pedido || 'Clase completa del nivel', skills_focus: foco };
-      let ia: { modo?: string; error?: string; titulo?: string; objetivo?: string; bloques?: BloqueRutina[]; resumen_familias?: string; tarea_casa?: string } | null = null;
+      let ia: { modo?: string; motivo?: string; error?: string; titulo?: string; objetivo?: string; bloques?: BloqueRutina[]; resumen_familias?: string; tarea_casa?: string } | null = null;
       try { const r = await supabase.functions.invoke('generar-rutina', { body }); ia = r.data ?? null; if (r.error) ia = null; } catch { ia = null; }
       const usarIA = ia?.modo === 'ia' && ia.bloques?.length;
+      registrarUso('ia', usarIA ? 'Rutina generada con IA' : 'Rutina armada con reglas (IA no disponible)');
       const base = usarIA ? ia! : rutinaPorReglas({ ejercicios: ejercicios.filter((e) => e.department === area), minutos: Number(min), edadMin: Number(edad.min), edadMax: Number(edad.max), pedido, sinCargaMenoresDe: 14 });
       return {
         department: area, level_id: lv?.id ?? null, group_id: g?.id ?? null, title: base.titulo ?? 'Rutina', objective: base.objetivo ?? null,
         age_min: Number(edad.min), age_max: Number(edad.max), minutes: Number(min), blocks: base.bloques ?? [],
         family_summary: base.resumen_familias ?? null, home_task: base.tarea_casa ?? null,
         source: usarIA ? 'ia' : 'demo', ai_request: pedido || null, status: 'borrador',
-        review_note: usarIA ? null : 'Armada sin IA (modo de reserva): la IA se activa cuando el club configure su llave de API.',
+        review_note: usarIA ? null : `Armada con las reglas del club (modo de reserva)${ia?.motivo ? `: ${ia.motivo}` : ''}.`,
       } as Partial<Rutina>;
     });
     if (out) onListo(out);

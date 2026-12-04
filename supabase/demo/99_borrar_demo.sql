@@ -1,6 +1,6 @@
 -- ════════════════════════════════════════════════════════════════════
 -- Borra TODOS los datos de demostración (01_personal_demo.sql, 02_datos_demo.sql, 03_demo_escuela_y_progreso.sql,
--- 04_demo_encuestas_puntos_flujo.sql, 05_demo_academia.sql y 06_demo_finanzas.sql).
+-- 04_demo_encuestas_puntos_flujo.sql, 05_demo_academia.sql, 06_demo_finanzas.sql y 07_demo_uso.sql).
 -- No toca familias, personal ni catálogo reales: solo lo marcado como demo
 -- (familias DEMO-###, correos @demo.oberlicht.mx y los ids en settings 'demo_data').
 -- ════════════════════════════════════════════════════════════════════
@@ -13,6 +13,9 @@ declare
   staff uuid[] := array(select id from public.profiles where email like '%@demo.oberlicht.mx');
   fk record;
 begin
+  -- Uso de la plataforma (07_demo_uso.sql): solo lo marcado como ejemplo
+  delete from public.usage_sessions where is_demo;
+
   -- Ventas y cupones (antes que las familias)
   delete from public.coupon_redemptions where id in (select (jsonb_array_elements_text(ids->'coupon_redemptions'))::uuid);
   delete from public.sales where id in (select (jsonb_array_elements_text(ids->'sales'))::uuid);

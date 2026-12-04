@@ -600,6 +600,26 @@ export const MODULOS: Modulo[] = [
       { t: 'Agrega o edita miembros', d: 'Hijos o pareja con su fecha de nacimiento.' },
     ],
   },
+  {
+    id: 'torre', titulo: 'Torre de control (uso de la plataforma)', icon: 'RadioTower', ruta: '/torre-control', grupo: 'club', roles: ['direccion'], mock: 'grafica',
+    muestra: ['Personas', 'Sesiones', 'Copiloto', 'En línea'],
+    para: 'Saber cuántas personas usan la plataforma, quién está en línea, cuánto tiempo, desde qué equipo, qué pantallas usan, qué guardan y qué le preguntan al copiloto. Solo Dirección.',
+    pasos: [
+      { t: 'Elige el periodo', d: 'Hoy, 7 días, 30 días o 3 meses.' },
+      { t: '«Uso real» o «Ejemplo»', d: 'El uso real se registra solo, desde que cada persona abre la plataforma. «Ejemplo» muestra 45 días de uso inventado para enseñarla.' },
+      { t: 'Lee los indicadores', d: 'Personas que la usaron (personal y familias), sesiones y tiempo promedio, preguntas al copiloto y porcentaje desde celular o con la app instalada.' },
+      { t: '«Cuentas y uso»', d: 'Cuántas cuentas del personal y de familias la usaron en los últimos 30 días y cuántas nunca han entrado.' },
+      { t: 'Gráficas', d: 'Personas por día, uso por puesto, pantallas más usadas, horas de más uso y dispositivos, sistemas y navegadores.' },
+      { t: 'Copiloto y acciones', d: 'Las últimas preguntas al copiloto, lo que más se guarda y las pantallas que casi nadie usa (candidatas a simplificar o a capacitar).' },
+      { t: 'Personas', d: 'Busca por nombre o filtra por puesto. Toca una persona para ver su bitácora: cada sesión, pantalla abierta, acción guardada y pregunta.' },
+      { t: '«Descargar CSV»', d: 'Baja la lista de personas con su uso del periodo para Excel.' },
+    ],
+    tips: [
+      'Una sesión empieza al abrir la plataforma y termina tras 30 minutos sin actividad.',
+      'El copiloto también responde «¿cuántas personas usaron la plataforma esta semana?».',
+      'Lo de «Ejemplo» nunca se mezcla con el uso real y se borra junto con los demás datos demo.',
+    ],
+  },
 ];
 
 /** Módulos que una persona con ese rol puede usar, en el orden del manual. */
