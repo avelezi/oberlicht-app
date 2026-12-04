@@ -4,10 +4,10 @@ Escala 1–5 · Riesgo = Probabilidad × Impacto · Fecha 2026-12-04 · Dueño p
 
 | ID | Riesgo | P | I | Inh. | Control | Residual | Estado | Dueño |
 |---|---|---|---|---|---|---|---|---|
-| R-01 | Familia modifica campos internos de su ficha (estado, número, token) — OB-01 | 4 | 3 | 12 | Trigger `proteger_campos_familia` / `proteger_campos_socio` | 3 | Corregido en PR, **por aplicar en prod** | Alfonso |
-| R-02 | Familia se inscribe a evento como pagada / con medalla — OB-02 | 3 | 2 | 6 | Trigger `proteger_inscripcion_evento` | 2 | Corregido en PR, por aplicar | Alfonso |
-| R-03 | Sondeo de cupones / nivel / bloqueo de otras familias — OB-03 | 3 | 2 | 6 | Chequeo de permiso en funciones | 2 | Corregido en PR, por aplicar | Alfonso |
-| R-04 | anon con permisos residuales sobre tablas y funciones — OB-05 | 2 | 4 | 8 | Revocar todo a anon salvo `solicitar_prueba` | 1 | Corregido en PR, por aplicar | Alfonso |
+| R-01 | Familia modifica campos internos de su ficha (estado, número, token) — OB-01 | 4 | 3 | 12 | Trigger `proteger_campos_familia` / `proteger_campos_socio` | 3 | Corregido y aplicado en prod (4-dic) | Alfonso |
+| R-02 | Familia se inscribe a evento como pagada / con medalla — OB-02 | 3 | 2 | 6 | Trigger `proteger_inscripcion_evento` | 2 | Corregido y aplicado en prod (4-dic) | Alfonso |
+| R-03 | Sondeo de cupones / nivel / bloqueo de otras familias — OB-03 | 3 | 2 | 6 | Chequeo de permiso en funciones | 2 | Corregido y aplicado en prod (4-dic) | Alfonso |
+| R-04 | anon con permisos residuales sobre tablas y funciones — OB-05 | 2 | 4 | 8 | Revocar todo a anon salvo `solicitar_prueba` | 1 | Corregido y aplicado en prod (4-dic) | Alfonso |
 | R-05 | Abuso de costo de IA / cargas gigantes — OB-07/08 | 3 | 3 | 9 | `ia_cupo`, límites de tamaño, validación | 3 | Corregido en PR, por desplegar funciones | Alfonso |
 | R-06 | Robo de cuenta de personal (sin MFA, sin HIBP) | 3 | 5 | 15 | Supabase Auth; **pendiente** MFA TOTP obligatorio para Dirección/Administración/Recepción, HIBP, contraseña ≥ 12 | 15 → 6 con MFA | **Abierto** | Alfonso |
 | R-07 | Auth Site URL en localhost (enlaces de recuperación rotos o redirigidos) | 3 | 3 | 9 | Configurar Site URL y Redirect URLs exactas | 2 | **Abierto** | Alfonso |

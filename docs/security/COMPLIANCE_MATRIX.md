@@ -1,6 +1,6 @@
 # Matriz de cumplimiento · Oberlicht · 2026-12-04
 
-Alcance: rama `claude/project-thread-pidkri` (incluye todo lo de los PR #1–#6) y el proyecto Supabase de producción. Distingue **implementado** (código en el PR), **probado** (con evidencia) y **pendiente**. "Tras aplicar" = el control está escrito y probado en transacción, pero aún no está activo en producción.
+Alcance: rama `claude/project-thread-pidkri` (incluye todo lo de los PR #1–#6) y el proyecto Supabase de producción. Distingue **implementado** (código en el PR), **probado** (con evidencia) y **pendiente**. Todo lo de este PR quedó **aplicado en producción el 4-dic-2026** (migración, 3 Edge Functions y Netlify); evidencia en `security/evidence/2026-12-04-aplicacion-produccion.md`.
 
 ## Resumen ejecutivo
 
@@ -36,14 +36,14 @@ Alcance: rama `claude/project-thread-pidkri` (incluye todo lo de los PR #1–#6)
 |---|---|---|---|---|---|---|---|
 | C-01 | RLS en todas las tablas y vistas security_invoker | ASVS V8 · A01 · API1 | migraciones `*_seguridad_rls` y siguientes | pruebas 20–21 | Cumple | Bajo | — |
 | C-02 | Aislamiento entre familias (BOLA) | A01 · API1 | políticas con `my_family_ids()` | pruebas 1–5 | Cumple | Bajo | — |
-| C-03 | Campos protegidos (BOPLA) | A01 · API3 | `supabase/migrations/20261204180000_endurecimiento_seguridad.sql:16`, `supabase/migrations/20261204180000_endurecimiento_seguridad.sql:70` | pruebas 7, 8, 13 (en transacción) | Cumple tras aplicar | Bajo | Aplicar · Alfonso |
+| C-03 | Campos protegidos (BOPLA) | A01 · API3 | `supabase/migrations/20261204180000_endurecimiento_seguridad.sql:16`, `supabase/migrations/20261204180000_endurecimiento_seguridad.sql:70` | pruebas 7, 8, 13 (en transacción y en vivo) | Cumple (en producción) | Bajo | — |
 | C-04 | Sin escalamiento de rol | A01 · API5 | trigger `protect_profile_role` | pruebas 9, 16 | Cumple | Bajo | — |
-| C-05 | RPC con chequeo de permiso y search_path fijo | A01/A02 · ASVS V8 | `supabase/migrations/20261204180000_endurecimiento_seguridad.sql:85`, `supabase/migrations/20261204180000_endurecimiento_seguridad.sql:6` | revisión de 119 RPC; pruebas 10, 22 | Cumple tras aplicar | Bajo | Aplicar · Alfonso |
-| C-06 | anon mínimo | A02 · CIS | `supabase/migrations/20261204180000_endurecimiento_seguridad.sql:142` | pruebas 17–19 | Cumple tras aplicar | Bajo | Aplicar · Alfonso |
+| C-05 | RPC con chequeo de permiso y search_path fijo | A01/A02 · ASVS V8 | `supabase/migrations/20261204180000_endurecimiento_seguridad.sql:85`, `supabase/migrations/20261204180000_endurecimiento_seguridad.sql:6` | revisión de 119 RPC; pruebas 10, 22 | Cumple (en producción) | Bajo | — |
+| C-06 | anon mínimo | A02 · CIS | `supabase/migrations/20261204180000_endurecimiento_seguridad.sql:142` | pruebas 17–19 | Cumple (en producción) | Bajo | — |
 | C-07 | Encabezados de seguridad y CSP | A02 · ASVS V3 | `netlify.toml:18`, `public/tema.js` | 0 violaciones CSP (Playwright) | Cumple tras desplegar | Bajo (`style-src 'unsafe-inline'`) | Desplegar · Alfonso |
 | C-08 | CORS explícito, límites de tamaño, errores genéricos | A02 · A10 · API4 | `supabase/functions/copiloto/index.ts:10` | compilación esbuild OK | Cumple tras desplegar | Bajo | Desplegar · Alfonso |
 | C-09 | Validación de entrada por esquema en IA | A05 · LLM01 | `supabase/functions/generar-rutina/index.ts:64` | revisión | Cumple tras desplegar | Bajo | — |
-| C-10 | Cupo de IA por persona, fail-closed | LLM06 · API4 | `supabase/migrations/20261204180000_endurecimiento_seguridad.sql:222`, `copiloto/index.ts:160`, `generar-rutina/index.ts:103` | pruebas 11, 12, 14 | Cumple tras aplicar | Bajo | Aplicar · Alfonso |
+| C-10 | Cupo de IA por persona, fail-closed | LLM06 · API4 | `supabase/migrations/20261204180000_endurecimiento_seguridad.sql:222`, `copiloto/index.ts:160`, `generar-rutina/index.ts:103` | pruebas 11, 12, 14 | Cumple (en producción) | Bajo | — |
 | C-11 | Acciones de IA con confirmación humana | LLM03 · LLM07 · ASI02 | `src/lib/copiloto.ts` `requiereConfirmar` | revisión | Cumple | Medio (prompt injection propone, humano decide) | — |
 | C-12 | Datos de salud/pago fuera de la IA | LLM02 · LFPDPPP | `src/lib/copiloto.ts:89` | `tsc` OK | Parcial | Medio (filtros sobre esas columnas siguen posibles) | DPA con Anthropic · Alfonso |
 | C-13 | SSRF acotado | A01 | `supabase/functions/importar-video/index.ts:72` | revisión | Cumple | Bajo | — |
