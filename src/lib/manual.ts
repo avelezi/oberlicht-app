@@ -24,16 +24,17 @@ export interface Modulo {
   muestra?: string[];
 }
 
-export type GrupoId = 'empezar' | 'operacion' | 'escuela' | 'crecer' | 'academia' | 'dinero' | 'club' | 'portal';
+export type GrupoId = 'empezar' | 'recepcion' | 'socios' | 'clases' | 'academia' | 'dinero' | 'club' | 'portal';
 
+// Mismos módulos que el menú (src/lib/nav.ts): así el manual se lee en el mismo orden en que se usa la app.
 export const GRUPOS: { id: GrupoId; titulo: string; desc: string; color: string }[] = [
-  { id: 'empezar', titulo: 'Primeros pasos', desc: 'Entrar, moverte por el menú, tema día/noche e instalar la app.', color: 'var(--ob-brand-600)' },
-  { id: 'operacion', titulo: 'Operación diaria', desc: 'Recepción, socios, grupos, horarios, lista y reservas.', color: 'var(--ob-aqua-500)' },
-  { id: 'escuela', titulo: 'Escuela y avance', desc: 'Habilidades, boletas y certificados de los alumnos.', color: 'var(--ob-aqua-500)' },
-  { id: 'crecer', titulo: 'Crecer y retener', desc: 'Prospectos, retención, encuestas, recordatorios y retos.', color: 'var(--ob-gold-500)' },
+  { id: 'empezar', titulo: 'Primeros pasos e Inicio', desc: 'Entrar, el Copiloto, cómo está organizado el menú, tu pantalla de Inicio, tema e instalar la app.', color: 'var(--ob-brand-600)' },
+  { id: 'recepcion', titulo: 'Recepción', desc: 'Entradas, reservas, punto de venta y casilleros.', color: 'var(--ob-aqua-500)' },
+  { id: 'socios', titulo: 'Socios', desc: 'Familias, prospectos, retención, encuestas, recordatorios, progreso y avisos.', color: 'var(--ob-gold-500)' },
+  { id: 'clases', titulo: 'Clases', desc: 'Niveles y grupos, horario, pasar lista, evaluar y clases privadas.', color: 'var(--ob-aqua-500)' },
   { id: 'academia', titulo: 'Academia', desc: 'Rutinas con IA, biblioteca de ejercicios, programas, eventos y escuela de coaches.', color: 'var(--ob-brand-600)' },
-  { id: 'dinero', titulo: 'Dinero', desc: 'Cobros, flujo de caja, finanzas y pronóstico, facturación, planes, punto de venta, inventario y promociones.', color: 'var(--ob-success-600)' },
-  { id: 'club', titulo: 'Administración del club', desc: 'Analíticas, reportes, avisos, mantenimiento, personal y configuración.', color: 'var(--ob-neutral-600)' },
+  { id: 'dinero', titulo: 'Dinero', desc: 'Cobros, finanzas y pronóstico, flujo de caja, facturación, planes, productos y promociones.', color: 'var(--ob-success-600)' },
+  { id: 'club', titulo: 'Club', desc: 'Analíticas, reportes, mantenimiento, personal, configuración y torre de control.', color: 'var(--ob-neutral-600)' },
   { id: 'portal', titulo: 'App de las familias', desc: 'Lo que ven y hacen los socios desde su celular.', color: 'var(--ob-aqua-500)' },
 ];
 
@@ -69,14 +70,32 @@ export const MODULOS: Modulo[] = [
     tips: ['El personal nuevo recibe acceso desde Personal y permisos; las familias pueden registrarse solas.'],
   },
   {
-    id: 'menu', titulo: 'Moverte por el menú', icon: 'LayoutDashboard', grupo: 'empezar', roles: TODOS, mock: 'celular',
-    muestra: ['Inicio', 'Socios', 'Cobros', 'Más'],
-    para: 'En computadora el menú está a la izquierda; en celular, abajo como una app.',
+    id: 'copiloto', titulo: 'Copiloto: pide lo que necesitas', icon: 'Sparkles', grupo: 'empezar', roles: TODOS, mock: 'busqueda',
+    muestra: ['Registra un pago de $1,500 a la familia Pérez', '¿Quién está en riesgo de baja?', 'Sí, hazlo'],
+    para: 'La forma más rápida de usar Oberlicht: escribe o dicta lo que quieres y el Copiloto lo busca, lo responde o lo hace por ti, sin navegar menús.',
     pasos: [
-      { t: 'En computadora: menú lateral', d: 'Las pantallas están agrupadas (Operación, Crecer, Academia, Dinero, Club). La pantalla abierta se marca con una barra amarilla.' },
-      { t: 'En celular: barra inferior', d: 'Ahí están tus 4 pantallas más usadas. Todo lo demás vive en «Más».' },
-      { t: 'Toca «Más» o tu foto', d: 'Abre el menú completo, el tema, «Instalar app», el «Manual de uso» y «Cerrar sesión».' },
-      { t: 'Regresar', d: 'En celular, dentro de un expediente aparece «Regresar» arriba a la izquierda.' },
+      { t: 'Ábrelo', d: 'En computadora, la barra «Copiloto: busca o pide…» arriba (o Ctrl+K / ⌘K). En celular, el botón de destellos arriba a la derecha. También está en tu pantalla de Inicio.' },
+      { t: 'Escribe o toca el micrófono', d: 'Ejemplos: «Registra un pago de $1,500 en efectivo a la familia Pérez», «Da entrada a Mateo Ramírez en natación», «¿Cuánto cobramos hoy?», «Abre cobros vencidos».' },
+      { t: 'Mientras escribes, ya te sugiere', d: 'Aparecen al instante las pantallas y atajos que coinciden; toca uno para ir directo.' },
+      { t: 'Confirma las acciones', d: 'Antes de guardar, cobrar o inscribir, el Copiloto te muestra una tarjeta con lo que va a hacer. Nada cambia hasta que tocas «Sí, hazlo». Si tocas «Cancelar», no pasa nada.' },
+      { t: 'Revisa la respuesta', d: 'Te contesta con los datos reales del club y, si ayuda, te abre la pantalla relacionada.' },
+    ],
+    tips: [
+      'El Copiloto tiene los mismos permisos que tu puesto: solo ve y hace lo que tú puedes ver y hacer.',
+      'Nunca borra información. Para cancelar o borrar algo delicado te dice en qué pantalla se hace.',
+      'Si falta un dato (por ejemplo, la forma de pago) te lo pregunta en una sola frase.',
+    ],
+  },
+  {
+    id: 'menu', titulo: 'Cómo está organizado el menú', icon: 'LayoutDashboard', grupo: 'empezar', roles: TODOS, mock: 'celular',
+    muestra: ['Inicio', 'Recepción', 'Socios', 'Clases', 'Academia', 'Dinero', 'Club'],
+    para: 'Todo está en 6 módulos. Dentro de cada módulo, sus pantallas son pestañas arriba de la página: no hay menús escondidos.',
+    pasos: [
+      { t: 'Los 6 módulos', d: 'Recepción (entradas, reservas, venta, casilleros) · Socios (familias, prospectos, retención, encuestas, recordatorios, progreso, avisos) · Clases (niveles y grupos, horario, lista, evaluar, privadas) · Academia · Dinero (cobros, finanzas, flujo, facturas, planes, productos, cupones) · Club (analíticas, reportes, mantenimiento, personal, ajustes, torre de control).' },
+      { t: 'En computadora: menú lateral', d: 'Inicio y tus módulos a la izquierda. Al abrir un módulo verás sus pestañas arriba de la página; la pestaña activa se resalta.' },
+      { t: 'En celular: barra inferior', d: 'Tus 4 pantallas más usadas y «Más». En «Más» está todo, ordenado por los mismos módulos, junto con el tema, instalar la app, el manual y cerrar sesión.' },
+      { t: 'Cada puesto ve solo lo suyo', d: 'Si tu puesto usa una sola pantalla de un módulo, el módulo abre directo esa pantalla. Barra y tienda, Mantenimiento y las familias tienen un menú corto sin módulos.' },
+      { t: 'Atajo: el Copiloto', d: 'Si no sabes dónde está algo, pídeselo al Copiloto: «abre facturación», «llévame a pasar lista».' },
     ],
   },
   {
@@ -85,7 +104,7 @@ export const MODULOS: Modulo[] = [
     para: 'La app cambia sola a modo noche cuando tu dispositivo lo hace, o la fijas a mano.',
     pasos: [
       { t: 'Toca el botón del sol / luna', d: 'Arriba a la derecha (en computadora). Cada toque cambia: Automático → Día → Noche.' },
-      { t: 'En celular: «Más» → Tema', d: 'Elige Automático, Día o Noche.' },
+      { t: 'En celular: toca «Más»', d: 'Abajo de la lista encuentras Tema: elige Automático, Día o Noche.' },
       { t: 'Se guarda en ese dispositivo', d: 'Cada celular o computadora recuerda su elección.' },
     ],
   },
@@ -101,21 +120,21 @@ export const MODULOS: Modulo[] = [
     ],
   },
 
-  // ───────────── Operación diaria
   {
-    id: 'consola', titulo: 'Consola central', icon: 'LayoutDashboard', ruta: '/', grupo: 'operacion', roles: ['direccion', 'administracion', 'recepcion', 'coordinador'], mock: 'consola',
+    id: 'consola', titulo: 'Inicio: consola central', icon: 'LayoutDashboard', ruta: '/', grupo: 'empezar', roles: ['direccion', 'administracion', 'recepcion', 'coordinador'], mock: 'consola',
     muestra: ['Ingresos del mes', 'Socios activos', 'Adeudos', 'Ocupación'],
     para: 'El resumen del club en una sola pantalla: ingresos, adeudos, ocupación, alertas y, para Dirección y Administración, cómo va el dinero.',
     pasos: [
       { t: 'Lee las tarjetas de arriba', d: 'Cobrado este mes, por cobrar, alumnos activos y ocupación de los grupos.' },
       { t: 'Dirección y Administración: «Finanzas del club»', d: 'Cuánto le quedó al club el mes pasado y su margen, cómo va el mes en curso, lo que va del año contra el presupuesto y el cierre estimado del año con el pronóstico a 5 años. Abajo dice qué área dejó más, cuál no cubrió sus gastos y si falta cerrar el mes. «Ver finanzas» abre el detalle.' },
-      { t: 'Revisa las alertas', d: 'Socios en riesgo de baja, facturas por timbrar, grupos llenos. Cada alerta trae su botón («Ver adeudos», «Ir a facturación», «Ver grupos»).' },
+      { t: 'Pide al Copiloto', d: 'La tarjeta del Copiloto está arriba: escribe lo que necesitas o toca una sugerencia.' },
+      { t: 'Revisa «Pendientes»', d: 'Una sola lista con lo que requiere atención hoy (adeudos vencidos, facturas por timbrar, lista de espera). Cada renglón trae su botón para resolverlo.' },
       { t: 'Usa los accesos rápidos', d: '«Registrar entrada», «Nueva familia», «Pasar lista» y «Reportes» están a un toque.' },
       { t: 'Gráficas por área', d: 'Ingresos por área y ocupación de los grupos del ciclo vigente.' },
     ],
   },
   {
-    id: 'midia', titulo: 'Mi día (coaches)', icon: 'Sun', ruta: '/', grupo: 'operacion', roles: ['coach'], mock: 'tarjetas',
+    id: 'midia', titulo: 'Inicio: Mi día (coaches)', icon: 'Sun', ruta: '/', grupo: 'empezar', roles: ['coach'], mock: 'tarjetas',
     muestra: ['07:00 Natación N2', '08:00 Natación N3', 'Pasar lista'],
     para: 'Las clases que te tocan hoy, con acceso directo a pasar lista y ver alumnos.',
     pasos: [
@@ -127,7 +146,7 @@ export const MODULOS: Modulo[] = [
     tips: ['Si no ves clases y deberías tener, avisa a tu coordinador para que te asigne al grupo.'],
   },
   {
-    id: 'entrada', titulo: 'Registrar entrada', icon: 'ScanLine', ruta: '/entrada', grupo: 'operacion', roles: FRONT, mock: 'busqueda',
+    id: 'entrada', titulo: 'Registrar entrada', icon: 'ScanLine', ruta: '/entrada', grupo: 'recepcion', roles: FRONT, mock: 'busqueda',
     muestra: ['Sal', 'Salazar Aguilar #1065', 'Registrar entrada'],
     para: 'Recepción registra quién llega y quién se va, y ve al momento si la familia tiene adeudos.',
     pasos: [
@@ -139,7 +158,7 @@ export const MODULOS: Modulo[] = [
     tips: ['Si el club ya tiene torniquete o sistema de entradas, usa «Importar entradas y salidas» con su archivo de Excel.'],
   },
   {
-    id: 'socios', titulo: 'Socios y familias', icon: 'Users', ruta: '/socios', grupo: 'operacion', roles: ['direccion', 'administracion', 'recepcion', 'coordinador'], mock: 'tabla',
+    id: 'socios', titulo: 'Socios y familias', icon: 'Users', ruta: '/socios', grupo: 'socios', roles: ['direccion', 'administracion', 'recepcion', 'coordinador'], mock: 'tabla',
     muestra: ['#1065 Salazar Aguilar', 'Activa', '#1066 Pérez Ruiz', 'Bloqueada'],
     para: 'Cada familia tiene un titular que paga y sus miembros (hijos, pareja). Aquí está todo su expediente.',
     pasos: [
@@ -153,7 +172,7 @@ export const MODULOS: Modulo[] = [
     tips: ['Para cargar socios de otro sistema usa «Importar Excel o PDF»: la app te muestra qué columnas reconoce antes de guardar.'],
   },
   {
-    id: 'niveles', titulo: 'Niveles y grupos', icon: 'Layers', ruta: '/niveles', grupo: 'operacion', roles: ['direccion', 'administracion', 'recepcion', 'coordinador'], mock: 'tarjetas',
+    id: 'niveles', titulo: 'Niveles y grupos', icon: 'Layers', ruta: '/niveles', grupo: 'clases', roles: ['direccion', 'administracion', 'recepcion', 'coordinador'], mock: 'tarjetas',
     muestra: ['Natación N1 · 4–6 años', '12/14 lugares', 'Nuevo grupo'],
     para: 'Cada nivel tiene rango de edad y su lista de habilidades; cada grupo, horario, instructor y cupo.',
     pasos: [
@@ -165,7 +184,7 @@ export const MODULOS: Modulo[] = [
     tips: ['Cuando un grupo se llena, los nuevos pasan a lista de espera. Al liberarse un lugar, la app se lo ofrece al primero con un plazo para aceptar.'],
   },
   {
-    id: 'clases', titulo: 'Horario de clases', icon: 'CalendarDays', ruta: '/clases', grupo: 'operacion', roles: ['direccion', 'recepcion', 'coordinador', 'coach'], mock: 'calendario',
+    id: 'clases', titulo: 'Horario de clases', icon: 'CalendarDays', ruta: '/clases', grupo: 'clases', roles: ['direccion', 'recepcion', 'coordinador', 'coach'], mock: 'calendario',
     muestra: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie'],
     para: 'El horario semanal de todos los grupos.',
     pasos: [
@@ -174,7 +193,7 @@ export const MODULOS: Modulo[] = [
     ],
   },
   {
-    id: 'asistencia', titulo: 'Pasar lista', icon: 'ClipboardCheck', ruta: '/asistencia', grupo: 'operacion', roles: ['direccion', 'coordinador', 'coach'], mock: 'lista',
+    id: 'asistencia', titulo: 'Pasar lista', icon: 'ClipboardCheck', ruta: '/asistencia', grupo: 'clases', roles: ['direccion', 'coordinador', 'coach'], mock: 'lista',
     muestra: ['Ana S.', 'Vino', 'Luis P.', 'Faltó'],
     para: 'Marca quién vino a clase. La asistencia alimenta rachas, retención y reportes.',
     pasos: [
@@ -185,7 +204,7 @@ export const MODULOS: Modulo[] = [
     ],
   },
   {
-    id: 'reservas', titulo: 'Reservas', icon: 'CalendarCheck', ruta: '/reservas', grupo: 'operacion', roles: ['direccion', 'recepcion', 'coordinador', 'coach'], mock: 'calendario',
+    id: 'reservas', titulo: 'Reservas', icon: 'CalendarCheck', ruta: '/reservas', grupo: 'recepcion', roles: ['direccion', 'recepcion', 'coordinador', 'coach'], mock: 'calendario',
     muestra: ['Oberfit 7:00', '8/12', 'Terapia 10:00', '1/1'],
     para: 'Clases de Oberfit, sesiones de terapia o nutrición y clases privadas que se reservan por horario.',
     pasos: [
@@ -196,7 +215,7 @@ export const MODULOS: Modulo[] = [
     ],
   },
   {
-    id: 'privadas', titulo: 'Clases privadas', icon: 'UserCheck', ruta: '/privadas', grupo: 'operacion', roles: ['direccion', 'administracion', 'recepcion', 'coordinador', 'coach'], mock: 'tabla',
+    id: 'privadas', titulo: 'Clases privadas', icon: 'UserCheck', ruta: '/privadas', grupo: 'clases', roles: ['direccion', 'administracion', 'recepcion', 'coordinador', 'coach'], mock: 'tabla',
     muestra: ['Lun 16:00', 'Ana S. con Coach Luis', 'Programada'],
     para: 'Agenda clases particulares; genera el cargo a la familia y calcula la comisión del instructor.',
     pasos: [
@@ -207,7 +226,7 @@ export const MODULOS: Modulo[] = [
     ],
   },
   {
-    id: 'casilleros', titulo: 'Casilleros', icon: 'KeyRound', ruta: '/casilleros', grupo: 'operacion', roles: FRONT, mock: 'casilleros',
+    id: 'casilleros', titulo: 'Casilleros', icon: 'KeyRound', ruta: '/casilleros', grupo: 'recepcion', roles: FRONT, mock: 'casilleros',
     muestra: ['1', '2', '3', '4'],
     para: 'Renta, renovación y liberación de casilleros; la renta genera el cargo.',
     pasos: [
@@ -220,7 +239,7 @@ export const MODULOS: Modulo[] = [
 
   // ───────────── Escuela y avance
   {
-    id: 'evaluar', titulo: 'Evaluar habilidades', icon: 'Award', ruta: '/evaluar', grupo: 'escuela', roles: ['direccion', 'coordinador', 'coach'], mock: 'lista',
+    id: 'evaluar', titulo: 'Evaluar habilidades', icon: 'Award', ruta: '/evaluar', grupo: 'clases', roles: ['direccion', 'coordinador', 'coach'], mock: 'lista',
     muestra: ['Flotar de espalda', 'Lograda', 'Patada de crol', 'En proceso'],
     para: 'Marca el avance de cada alumno; las familias lo ven en su app, con boleta y certificado.',
     pasos: [
@@ -234,7 +253,7 @@ export const MODULOS: Modulo[] = [
 
   // ───────────── Crecer y retener
   {
-    id: 'prospectos', titulo: 'Prospectos y clases de prueba', icon: 'UserPlus', ruta: '/prospectos', grupo: 'crecer', roles: ['direccion', 'administracion', 'recepcion', 'coordinador', 'ventas'], mock: 'kanban',
+    id: 'prospectos', titulo: 'Prospectos y clases de prueba', icon: 'UserPlus', ruta: '/prospectos', grupo: 'socios', roles: ['direccion', 'administracion', 'recepcion', 'coordinador', 'ventas'], mock: 'kanban',
     muestra: ['Nuevo', 'Prueba agendada', 'Vino', 'Inscrito'],
     para: 'Registra a quien pregunta, agenda su clase de prueba y la app te dice a quién escribir cada día.',
     pasos: [
@@ -246,7 +265,7 @@ export const MODULOS: Modulo[] = [
     tips: ['Comparte la «Liga del formulario»: los interesados agendan solos su clase de prueba en /prueba.'],
   },
   {
-    id: 'retencion', titulo: 'Retención y riesgo de baja', icon: 'HeartHandshake', ruta: '/retencion', grupo: 'crecer', roles: ['direccion', 'administracion', 'recepcion', 'coordinador'], mock: 'tabla',
+    id: 'retencion', titulo: 'Retención y riesgo de baja', icon: 'HeartHandshake', ruta: '/retencion', grupo: 'socios', roles: ['direccion', 'administracion', 'recepcion', 'coordinador'], mock: 'tabla',
     muestra: ['Luis P.', 'Riesgo alto', 'Dejó de venir 3 semanas'],
     para: 'La app revisa asistencia, pagos, avance y encuestas, calcula el riesgo de baja y dice a quién contactar.',
     pasos: [
@@ -257,7 +276,7 @@ export const MODULOS: Modulo[] = [
     ],
   },
   {
-    id: 'encuestas', titulo: 'Satisfacción (encuestas NPS)', icon: 'Smile', ruta: '/encuestas', grupo: 'crecer', roles: ['direccion', 'administracion', 'recepcion', 'coordinador'], mock: 'grafica',
+    id: 'encuestas', titulo: 'Satisfacción (encuestas NPS)', icon: 'Smile', ruta: '/encuestas', grupo: 'socios', roles: ['direccion', 'administracion', 'recepcion', 'coordinador'], mock: 'grafica',
     muestra: ['NPS 62', 'Promotores', 'Pasivos', 'Detractores'],
     para: '¿Qué tan probable es que nos recomienden? (0 a 10). Las calificaciones bajas suben el riesgo de baja.',
     pasos: [
@@ -268,7 +287,7 @@ export const MODULOS: Modulo[] = [
     ],
   },
   {
-    id: 'recordatorios', titulo: 'Recordatorios', icon: 'BellRing', ruta: '/recordatorios', grupo: 'crecer', roles: ['direccion', 'administracion', 'recepcion', 'coordinador'], mock: 'tabla',
+    id: 'recordatorios', titulo: 'Recordatorios', icon: 'BellRing', ruta: '/recordatorios', grupo: 'socios', roles: ['direccion', 'administracion', 'recepcion', 'coordinador'], mock: 'tabla',
     muestra: ['Pagos por vencer', 'Clases de mañana', 'Dejaron de venir'],
     para: 'A quién escribirle hoy, con el mensaje ya redactado y registrado.',
     pasos: [
@@ -278,7 +297,7 @@ export const MODULOS: Modulo[] = [
     ],
   },
   {
-    id: 'progresoclub', titulo: 'Progreso y retos del club', icon: 'Trophy', ruta: '/progreso-club', grupo: 'crecer', roles: ['direccion', 'administracion', 'recepcion', 'coordinador', 'coach'], mock: 'retos',
+    id: 'progresoclub', titulo: 'Progreso y retos del club', icon: 'Trophy', ruta: '/progreso-club', grupo: 'socios', roles: ['direccion', 'administracion', 'recepcion', 'coordinador', 'coach'], mock: 'retos',
     muestra: ['Racha 8 semanas', 'Reto noviembre', '64%'],
     para: 'Constancia, rachas y medallas de los socios (estilo Strava) y los retos del club.',
     pasos: [
@@ -435,7 +454,7 @@ export const MODULOS: Modulo[] = [
     tips: ['Los precios actuales son de ejemplo hasta que el club confirme los reales.'],
   },
   {
-    id: 'venta', titulo: 'Punto de venta (barra y tienda)', icon: 'ShoppingCart', ruta: '/venta', grupo: 'dinero', roles: ['direccion', 'administracion', 'recepcion', 'ventas'], mock: 'pos',
+    id: 'venta', titulo: 'Punto de venta (barra y tienda)', icon: 'ShoppingCart', ruta: '/venta', grupo: 'recepcion', roles: ['direccion', 'administracion', 'recepcion', 'ventas'], mock: 'pos',
     muestra: ['Smoothie', 'Agua', 'Goggles', 'Gorra'],
     para: 'Vende en barra saludable y tienda, cobra o carga a la cuenta de la familia.',
     pasos: [
@@ -491,7 +510,7 @@ export const MODULOS: Modulo[] = [
     ],
   },
   {
-    id: 'avisos', titulo: 'Avisos', icon: 'Megaphone', ruta: '/avisos', grupo: 'club', roles: STAFF, mock: 'tarjetas',
+    id: 'avisos', titulo: 'Avisos', icon: 'Megaphone', ruta: '/avisos', grupo: 'socios', roles: STAFF, mock: 'tarjetas',
     muestra: ['Cierre de alberca', 'Sábado 7 dic', 'Vigente'],
     para: 'Cierres, cambios de horario y eventos. Las familias los ven al entrar a su app.',
     pasos: [
