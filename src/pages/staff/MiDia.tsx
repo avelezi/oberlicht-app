@@ -8,6 +8,7 @@ import { hhmm, weekdayLong } from '@/lib/format';
 import type { AgendaItem, Announcement } from '@/lib/types';
 import { Area, CapacityBar, ErrorBox, Loading } from '@/components/common';
 import { AtRiskCard } from '@/components/AtRiskCard';
+import { CopilotoTarjeta } from '@/components/Copiloto';
 
 /** Inicio del instructor: sus clases y sesiones de hoy, con acceso directo a pasar lista. */
 export default function MiDia() {
@@ -28,6 +29,7 @@ export default function MiDia() {
   return (
     <>
       <PageHeader title={`Hola, ${profile?.full_name?.split(' ')[0] ?? ''}`} description={<span className="capitalize">{weekdayLong()}</span>} />
+      <CopilotoTarjeta />
       {avisos.map((a) => (
         <Card key={a.id} className="mb-4 border-l-4 border-l-primary"><p className="font-bold">{a.title}</p><p className="text-base text-fg-muted">{a.body}</p></Card>
       ))}

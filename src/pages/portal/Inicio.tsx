@@ -16,6 +16,7 @@ import { useCatalog } from '@/lib/catalog';
 import type { WaitlistOffer } from '@/lib/escuela';
 import { EncuestaPortal } from '@/components/Encuesta';
 import { PuntosPortal } from '@/components/Puntos';
+import { CopilotoTarjeta } from '@/components/Copiloto';
 
 /** Inicio del portal de familias. Si aún no hay familia registrada, guía el alta en un paso. */
 export default function PortalInicio() {
@@ -70,6 +71,7 @@ export default function PortalInicio() {
   return (
     <>
       <PageHeader title={`Hola, ${members.find((m) => m.is_titular)?.first_name ?? fam.name}`} description={`${fam.name} · Socio #${fam.number}`} />
+      <CopilotoTarjeta />
       <div className="mb-6 grid gap-3">
         {cat && data && <OfertasLugar offers={data.offers} members={members} cat={cat} onChanged={reloadData} />}
         <EncuestaPortal />

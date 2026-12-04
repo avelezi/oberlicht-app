@@ -1,8 +1,9 @@
 import { useNavigate } from 'react-router-dom';
 import { AlertTriangle, CalendarCheck, ClipboardCheck, FileText, ScanLine, TrendingUp, UserPlus, Users, Wallet, BellRing, KeyRound, ShoppingCart, Wrench } from 'lucide-react';
 import { AtRiskCard } from '@/components/AtRiskCard';
+import { CopilotoTarjeta } from '@/components/Copiloto';
 import { PulsoFinanciero } from '@/components/FinanzasPulso';
-import { Alert, Button, Card, CardHeader, PageHeader, StatCard } from '@/design-system';
+import { Button, Card, CardHeader, PageHeader, StatCard } from '@/design-system';
 import { useAuth, deptName } from '@/lib/auth';
 import { useAsync } from '@/lib/hooks';
 import { supabase, must } from '@/lib/supabase';
@@ -67,27 +68,34 @@ export default function Consola() {
         }
       />
 
-      {/* Alertas que requieren acción */}
-      <div className="mb-6 grid gap-3">
-        {isFrontOffice && kpis.familias_adeudo > 0 && (
-          <Alert tone="danger" title={`${kpis.familias_adeudo} ${kpis.familias_adeudo === 1 ? 'familia tiene' : 'familias tienen'} pagos vencidos por ${money0(kpis.vencido)}`}
-            action={<Button variant="secondary" size="sm" onClick={() => nav('/cobros?filtro=vencido')}>Ver adeudos</Button>}>
-            Llámales o cóbrales cuando vengan; después de los días de gracia no podrán reservar.
-          </Alert>
-        )}
-        {kpis.lista_espera > 0 && (
-          <Alert tone="info" title={`${kpis.lista_espera} ${kpis.lista_espera === 1 ? 'alumno espera' : 'alumnos esperan'} lugar`}
-            action={<Button variant="secondary" size="sm" onClick={() => nav('/niveles')}>Ver grupos</Button>}>
-            Cuando alguien se da de baja, el primero de la lista entra solo y se le avisa.
-          </Alert>
-        )}
-        {isFrontOffice && kpis.facturas_pendientes > 0 && (
-          <Alert tone="warning" title={`${kpis.facturas_pendientes} ${kpis.facturas_pendientes === 1 ? 'factura' : 'facturas'} por timbrar`}
-            action={<Button variant="secondary" size="sm" onClick={() => nav('/facturacion')}>Ir a facturación</Button>}>
-            Se timbran en cuanto el club conecte su PAC.
-          </Alert>
-        )}
-      </div>
+      <CopilotoTarjeta />
+
+      {/* Pendientes: todo lo que pide acción, en una sola lista compacta */}
+      {(() => {
+        const pend = [
+          isFrontOffice && kpis.familias_adeudo > 0 && { tono: 'bg-danger-600', t: `${kpis.familias_adeudo} ${kpis.familias_adeudo === 1 ? 'familia tiene' : 'familias tienen'} pagos vencidos por ${money0(kpis.vencido)}`, d: 'Llámales o cóbrales cuando vengan.', b: 'Ver adeudos', h: '/cobros?filtro=vencido' },
+          kpis.lista_espera > 0 && { tono: 'bg-info-600', t: `${kpis.lista_espera} ${kpis.lista_espera === 1 ? 'alumno espera' : 'alumnos esperan'} lugar`, d: 'Al liberarse un lugar se le ofrece al primero.', b: 'Ver grupos', h: '/niveles' },
+          isFrontOffice && kpis.facturas_pendientes > 0 && { tono: 'bg-warning-500', t: `${kpis.facturas_pendientes} ${kpis.facturas_pendientes === 1 ? 'factura' : 'facturas'} por timbrar`, d: 'Se timbran al conectar el PAC.', b: 'Facturación', h: '/facturacion' },
+        ].filter(Boolean) as { tono: string; t: string; d: string; b: string; h: string }[];
+        if (!pend.length) return null;
+        return (
+          <Card className="mb-6">
+            <CardHeader title="Pendientes" description="Lo que necesita atención hoy." />
+            <ul className="divide-y divide-border">
+              {pend.map((x) => (
+                <li key={x.t} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+                  <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${x.tono}`} aria-hidden />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-base font-semibold">{x.t}</p>
+                    <p className="hidden text-sm text-fg-muted sm:block">{x.d}</p>
+                  </div>
+                  <Button variant="secondary" size="sm" onClick={() => nav(x.h)}>{x.b}</Button>
+                </li>
+              ))}
+            </ul>
+          </Card>
+        );
+      })()}
 
       <div className="ob-stats grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         {isFrontOffice ? (
