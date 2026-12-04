@@ -46,6 +46,7 @@ const PortalEnCasa = lazy(() => import('@/pages/portal/EnCasa'));
 const Encuestas = lazy(() => import('@/pages/staff/Encuestas'));
 const Flujo = lazy(() => import('@/pages/staff/Flujo'));
 const Finanzas = lazy(() => import('@/pages/staff/Finanzas'));
+const TorreControl = lazy(() => import('@/pages/staff/TorreControl'));
 const Boleta = lazy(() => import('@/pages/docs/Boleta'));
 const Certificado = lazy(() => import('@/pages/docs/Certificado'));
 const Prueba = lazy(() => import('@/pages/Prueba'));
@@ -141,6 +142,7 @@ function Gate() {
           <Route path="/encuestas" element={(isFrontOffice || profile.role === 'coordinador') ? <Encuestas /> : <Navigate to="/" replace />} />
           <Route path="/flujo" element={manager(<Flujo />)} />
           <Route path="/finanzas" element={manager(<Finanzas />)} />
+          <Route path="/torre-control" element={profile.role === 'direccion' ? <TorreControl /> : <Navigate to="/" replace />} />
           <Route path="/boleta/:id" element={<Boleta />} />
           <Route path="/certificado/:id" element={<Certificado />} />
           <Route path="/analiticas" element={(isManager || profile.role === 'coordinador') ? <Analiticas /> : <Navigate to="/" replace />} />
