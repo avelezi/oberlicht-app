@@ -15,7 +15,7 @@ import { createClient } from 'jsr:@supabase/supabase-js@2';
 // CORS solo para los orígenes de la app (variable OBERLICHT_ORIGINS separada por comas para agregar dominios de clubes).
 const ORIGENES = (Deno.env.get('OBERLICHT_ORIGINS') ?? 'https://oberlicht-app.netlify.app,http://localhost:5173,http://localhost:4173')
   .split(',').map((s) => s.trim()).filter(Boolean);
-let cors: Record<string, string> = {};
+const cors: Record<string, string> = {}; // los encabezados CORS se agregan por solicitud en Deno.serve
 function corsPara(req: Request) {
   const o = req.headers.get('Origin') ?? '';
   return {
@@ -41,8 +41,14 @@ async function sha256(s: string) {
 }
 
 Deno.serve(async (req) => {
-  cors = corsPara(req);
-  if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
+  const c = corsPara(req);
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: c });
+  const res = await atender(req);
+  for (const [k, v] of Object.entries(c)) res.headers.set(k, v);
+  return res;
+});
+
+async function atender(req: Request): Promise<Response> {
   if (req.method !== 'POST') return json({ error: 'Método no permitido' }, 405);
   try {
     const url = Deno.env.get('SUPABASE_URL')!;
@@ -86,4 +92,4 @@ Deno.serve(async (req) => {
     console.error('importar-video:', e);
     return json({ error: 'No se pudieron copiar los videos' }, 500);
   }
-});
+}
