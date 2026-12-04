@@ -33,9 +33,9 @@ for (const f of files) {
     }
     tablas.set(m[1], cols);
   }
-  for (const m of sql.matchAll(/alter table (?:only )?public\.([a-z_0-9]+)\s+add column (?:if not exists )?([a-z_0-9]+)\s+([^,;\n]+)/gi)) {
+  for (const m of sql.matchAll(/alter table (?:only )?public\.([a-z_0-9]+)\s+add column (?:if not exists )?([a-z_0-9]+)\s+([a-z0-9_ .]+(?:\([^)]*\))?[^,;\n]*)/gi)) {
     const t = tablas.get(m[1]) ?? new Map();
-    t.set(m[2], limpiaTipo(m[3]));
+    t.set(m[2], limpiaTipo(m[3]).split(/\s+(?:not null|null|primary key|unique|default|references|check|generated|constraint)\b/i)[0].trim());
     tablas.set(m[1], t);
   }
   for (const m of sql.matchAll(/create (?:or replace )?view public\.([a-z_0-9]+)/gi)) vistas.set(m[1], '');
@@ -58,7 +58,7 @@ for (const f of files) {
     const desc = [];
     for (let k = i - 1; k >= 0 && k >= i - 4; k--) {
       const c = lines[k].trim();
-      if (c.startsWith('--')) desc.unshift(c.replace(/^-+\s*/, ''));
+      if (c.startsWith('--')) { const d = c.replace(/^-+\s*/, '').replace(/[─━═]+/g, '').trim(); if (d) desc.unshift(d); }
       else if (c === '') { if (desc.length) break; } else break;
     }
     funciones.set(hm[1], { args, returns: (retM?.[1] ?? '').replace(/\s+/g, ' ').trim(), lectura, desc: desc.join(' ').slice(0, 220) });
@@ -66,7 +66,7 @@ for (const f of files) {
 }
 
 // Funciones internas que el copiloto no debe ofrecer
-const OCULTAS = /^(handle_|set_updated|touch_|is_|has_|my_|current_|tg_|trg_|_)/;
+const OCULTAS = /^(handle_|set_updated|touch_|is_|has_|my_|current_|tg_|trg_|_|can_|imp_|puede_|age_at$|cargo_tipo$|dia_iso$|fin_rubro_ingreso$|fin_area_compra$|group_department$|level_department$|member_in_my_departments$|setting$|siguiente_fecha$|family_is_blocked$|forma_coaches$|vender$|rutina_diaria$|importar_|copiloto_)/;
 const lineasTablas = [...tablas.entries()].sort().map(([t, cols]) => `${t}(${[...cols.entries()].map(([c, ty]) => `${c} ${ty}`).join(', ')})`);
 const lineasVistas = [...vistas.keys()].sort();
 const lect = [];

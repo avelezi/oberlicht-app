@@ -105,6 +105,13 @@ async function sha256(s: string) {
   return Array.from(new Uint8Array(d)).map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
+// Últimos 40 mensajes, empezando siempre en una pregunta de la persona (no en un resultado de herramienta suelto)
+function recorta(m: Body['messages']) {
+  let i = Math.max(0, m.length - 40);
+  while (i < m.length - 1 && !(m[i].role === 'user' && typeof m[i].content === 'string')) i++;
+  return m.slice(i);
+}
+
 interface Body {
   messages: { role: 'user' | 'assistant'; content: unknown }[];
   contexto?: { ruta?: string; paginas?: string; hoy?: string };
@@ -159,7 +166,7 @@ ${ctx.paginas ?? '/'}`;
           { type: 'text', text: dinamico },
         ],
         tools: TOOLS,
-        messages: body.messages.slice(-40),
+        messages: recorta(body.messages),
         output_config: { effort: 'low' },
       }),
     });
