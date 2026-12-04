@@ -66,7 +66,7 @@ for (const f of files) {
 }
 
 // Funciones internas que el copiloto no debe ofrecer
-const OCULTAS = /^(handle_|set_updated|touch_|is_|has_|my_|current_|tg_|trg_|_|can_|imp_|puede_|age_at$|cargo_tipo$|dia_iso$|fin_rubro_ingreso$|fin_area_compra$|group_department$|level_department$|member_in_my_departments$|setting$|siguiente_fecha$|family_is_blocked$|forma_coaches$|vender$|rutina_diaria$|importar_|copiloto_)/;
+const OCULTAS = /^(handle_|set_updated|touch_|is_|has_|my_|current_|tg_|trg_|_|can_|imp_|puede_|age_at$|cargo_tipo$|dia_iso$|fin_rubro_ingreso$|fin_area_compra$|group_department$|level_department$|member_in_my_departments$|setting$|siguiente_fecha$|family_is_blocked$|forma_coaches$|vender$|rutina_diaria$|importar_|copiloto_|uso_)/;
 const lineasTablas = [...tablas.entries()].sort().map(([t, cols]) => `${t}(${[...cols.entries()].map(([c, ty]) => `${c} ${ty}`).join(', ')})`);
 const lineasVistas = [...vistas.keys()].sort();
 const lect = [];
