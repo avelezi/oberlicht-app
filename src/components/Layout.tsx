@@ -4,11 +4,12 @@ import { BookOpenCheck, ChevronLeft, ChevronRight, LayoutGrid, LogOut } from 'lu
 import { AppShell, Avatar, BottomTabs, Sheet } from '@/design-system';
 import logoOscuro from '@/design-system/assets/oberlicht-logo-fondo-oscuro.png';
 import { useAuth, ROLE_NAME, deptName } from '@/lib/auth';
-import { activeIdFor, navFor, tabsFor } from '@/lib/nav';
+import { activoPara, entradasFor, navFor, tabsFor, type Entrada } from '@/lib/nav';
 import { NavIcon } from './Icon';
 import { rutinaDiaria } from '@/lib/escuela';
 import { Creditos, InstallButton, ManualButton, ThemePicker, ThemeToggle, ThemedLogo } from './AppControls';
 import { GuiaFlotante } from './GuiaFlotante';
+import { CopilotoBarra, CopilotoBoton, CopilotoProvider } from './Copiloto';
 import { useRegistrarUso } from '@/lib/uso';
 
 /** Marco de la plataforma: menú por rol/departamento; en celular, barra de marca arriba y pestañas abajo. */
@@ -24,10 +25,11 @@ export function Layout() {
   useEffect(() => { if (profile?.id) rutinaDiaria().catch(() => undefined); }, [profile?.id, loc.pathname]);
   if (!profile) return null;
   const groups = navFor(profile.role, departments);
-  const items = groups.flatMap((g) => g.items);
-  const tabs = tabsFor(profile.role, groups);
-  const activeId = activeIdFor(loc.pathname, groups);
-  const isSubpage = !items.some((i) => i.href === loc.pathname);
+  const entradas = entradasFor(profile.role, departments);
+  const tabs = tabsFor(profile.role, entradas);
+  const { entrada, pagina } = activoPara(loc.pathname, entradas);
+  const activeId = loc.pathname === '/manual' ? 'manual' : entrada?.id ?? 'inicio';
+  const isSubpage = !entradas.some((e) => e.paginas.some((p) => p.href === loc.pathname)) && loc.pathname !== '/manual';
   const inTabs = tabs.some((t) => t.id === activeId);
   const areaNames = departments
     .filter((d) => !['direccion', 'administracion', 'recepcion'].includes(d))
@@ -36,6 +38,7 @@ export function Layout() {
   const roleLine = `${ROLE_NAME[profile.role]}${areaNames.length ? ` · ${areaNames.join(', ')}` : ''}`;
 
   return (
+    <CopilotoProvider>
     <AppShell
       groups={groups}
       activeId={activeId}
@@ -58,10 +61,7 @@ export function Layout() {
             <img src={logoOscuro} alt="Oberlicht" className="ml-1 h-9 w-auto" />
           )}
           <div className="flex-1" />
-          <button onClick={() => nav('/manual')} aria-label="Manual de uso" title="Manual de uso"
-            className="flex h-11 items-center gap-1.5 rounded-full px-2.5 text-[14px] font-semibold text-white/90 active:bg-white/10">
-            <BookOpenCheck className="h-5 w-5 text-gold-400" aria-hidden /> Manual
-          </button>
+          <CopilotoBoton />
           <button onClick={() => setMore(true)} aria-label="Mi cuenta y menú" className="rounded-full p-1 active:bg-white/10">
             <Avatar name={name} size={34} />
           </button>
@@ -72,14 +72,18 @@ export function Layout() {
           activeId={inTabs && !more ? activeId : 'mas'}
           onNavigate={(href) => nav(href)}
           items={[
-            ...tabs.map((t) => ({ id: t.id, label: t.label, href: t.href, icon: <NavIcon name={t.icon} /> })),
+            ...tabs.map((t) => ({ id: t.id, label: t.corto, href: t.href, icon: <NavIcon name={t.icon} /> })),
             { id: 'mas', label: 'Más', icon: <LayoutGrid className="h-5 w-5" aria-hidden />, onClick: () => setMore(true) },
           ]}
         />
       }
       topbar={
         <div className="flex w-full items-center justify-end gap-2 sm:gap-3">
-          <ManualButton />
+          <div className="flex flex-1"><CopilotoBarra /></div>
+          <button onClick={() => nav('/manual')} title="Manual de uso" aria-label="Manual de uso"
+            className="inline-flex min-h-control items-center gap-2 rounded-md px-3 text-base font-semibold text-fg-muted hover:bg-surface-sunken hover:text-fg">
+            <BookOpenCheck className="h-5 w-5" aria-hidden /> <span className="hidden xl:inline">Manual</span>
+          </button>
           <InstallButton compact />
           <ThemeToggle />
           <div className="hidden text-right sm:block">
@@ -91,6 +95,7 @@ export function Layout() {
       }
     >
       <div key={loc.pathname} className="ob-page mx-auto max-w-7xl">
+        {entrada && entrada.paginas.length > 1 && <ModuloTabs entrada={entrada} activa={pagina?.id} onIr={(h) => nav(h)} />}
         <Outlet />
         <Creditos className="mt-6" />
       </div>
@@ -103,25 +108,11 @@ export function Layout() {
             <p className="truncate text-sm text-fg-muted">{roleLine}</p>
           </div>
         </div>
-        {groups.map((g, gi) => (
-          <section key={gi} className="mb-4">
-            {g.label && <h3 className="mb-1.5 px-1 text-xs font-semibold uppercase tracking-wider text-fg-muted">{g.label}</h3>}
-            <ul className="overflow-hidden rounded-xl bg-surface shadow-xs">
-              {g.items.map((it) => {
-                const active = it.id === activeId;
-                return (
-                  <li key={it.id} className="border-b border-border last:border-0">
-                    <button onClick={() => nav(it.href)} aria-current={active ? 'page' : undefined}
-                      className={`flex min-h-[52px] w-full items-center gap-3 px-3 text-left text-base font-medium active:bg-surface-sunken ${active ? 'text-primary' : 'text-fg'}`}>
-                      <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg ${active ? 'bg-primary text-primary-fg' : 'bg-primary-soft text-primary'}`}><NavIcon name={it.icon} /></span>
-                      <span className="flex-1">{it.label}</span>
-                      <ChevronRight className="h-4 w-4 text-fg-subtle" aria-hidden />
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
+        {entradas.filter((e) => e.paginas.length === 1).length > 0 && (
+          <ListaMenu titulo={undefined} paginas={entradas.filter((e) => e.paginas.length === 1).map((e) => e.paginas[0]!)} activa={pagina?.id} onIr={(h) => nav(h)} />
+        )}
+        {entradas.filter((e) => e.paginas.length > 1).map((e) => (
+          <ListaMenu key={e.id} titulo={e.label} paginas={e.paginas} activa={pagina?.id} onIr={(h) => nav(h)} />
         ))}
         <section className="mb-4">
           <h3 className="mb-1.5 px-1 text-xs font-semibold uppercase tracking-wider text-fg-muted">Tema</h3>
@@ -136,6 +127,54 @@ export function Layout() {
         </div>
       </Sheet>
     </AppShell>
+    </CopilotoProvider>
+  );
+}
+
+/** Pestañas internas de un módulo: las pantallas del módulo, una al lado de otra (se desplazan en celular). */
+function ModuloTabs({ entrada, activa, onIr }: { entrada: Entrada; activa?: string; onIr: (href: string) => void }) {
+  // En celular, la pestaña activa siempre queda a la vista
+  useEffect(() => { document.querySelector('[data-tab-activa="1"]')?.scrollIntoView({ block: 'nearest', inline: 'center' }); }, [activa]);
+  return (
+    <nav aria-label={`Pantallas de ${entrada.label}`} className="ob-noscroll -mx-4 mb-5 flex items-center gap-3 overflow-x-auto px-4 py-1 sm:mx-0 sm:px-0">
+      <span className="hidden shrink-0 text-xs font-bold uppercase tracking-wider text-primary lg:block">{entrada.label}</span>
+      <ul className="ob-tabbar flex w-max gap-1.5 rounded-2xl p-1.5">
+        {entrada.paginas.map((p) => {
+          const on = p.id === activa;
+          return (
+            <li key={p.id}>
+              <a href={p.href} title={p.label} data-tab-activa={on ? '1' : undefined} onClick={(e) => { e.preventDefault(); onIr(p.href); }} aria-current={on ? 'page' : undefined}
+                className="ob-tab flex min-h-[42px] items-center gap-2 whitespace-nowrap rounded-xl px-4 text-[15px] font-semibold">
+                <NavIcon name={p.icon} /> {p.corto}
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}
+
+function ListaMenu({ titulo, paginas, activa, onIr }: { titulo?: string; paginas: { id: string; label: string; icon: string; href: string }[]; activa?: string; onIr: (href: string) => void }) {
+  return (
+    <section className="mb-4">
+      {titulo && <h3 className="mb-1.5 px-1 text-xs font-semibold uppercase tracking-wider text-fg-muted">{titulo}</h3>}
+      <ul className="overflow-hidden rounded-xl bg-surface shadow-xs">
+        {paginas.map((it) => {
+          const active = it.id === activa;
+          return (
+            <li key={it.id} className="border-b border-border last:border-0">
+              <button onClick={() => onIr(it.href)} aria-current={active ? 'page' : undefined}
+                className={`flex min-h-[52px] w-full items-center gap-3 px-3 text-left text-base font-medium active:bg-surface-sunken ${active ? 'text-primary' : 'text-fg'}`}>
+                <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg ${active ? 'bg-primary text-primary-fg' : 'bg-primary-soft text-primary'}`}><NavIcon name={it.icon} /></span>
+                <span className="flex-1">{it.label}</span>
+                <ChevronRight className="h-4 w-4 text-fg-subtle" aria-hidden />
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 
