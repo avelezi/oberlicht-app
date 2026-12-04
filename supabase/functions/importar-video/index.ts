@@ -12,12 +12,27 @@
 //   clubs/<club_id>/videos/...             (futuro) videos propios de cada club
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 
-const cors = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-};
-const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
+// CORS solo para los orígenes de la app (variable OBERLICHT_ORIGINS separada por comas para agregar dominios de clubes).
+const ORIGENES = (Deno.env.get('OBERLICHT_ORIGINS') ?? 'https://oberlicht-app.netlify.app,http://localhost:5173,http://localhost:4173')
+  .split(',').map((s) => s.trim()).filter(Boolean);
+let cors: Record<string, string> = {};
+function corsPara(req: Request) {
+  const o = req.headers.get('Origin') ?? '';
+  return {
+    'Access-Control-Allow-Origin': ORIGENES.includes(o) ? o : ORIGENES[0]!,
+    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-mantenimiento',
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'Vary': 'Origin',
+  };
+}
+const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
+// Lee el cuerpo con límite de tamaño (evita cargas enormes).
+async function leerJson<T>(req: Request, max: number): Promise<T> {
+  const t = await req.text();
+  if (t.length > max) throw new LimiteError('La solicitud es demasiado grande');
+  return JSON.parse(t) as T;
+}
+class LimiteError extends Error {}
 const ALLOWED = /^https:\/\/[a-z0-9]+\.cloudfront\.net\//;
 
 async function sha256(s: string) {
@@ -26,11 +41,13 @@ async function sha256(s: string) {
 }
 
 Deno.serve(async (req) => {
+  cors = corsPara(req);
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
+  if (req.method !== 'POST') return json({ error: 'Método no permitido' }, 405);
   try {
     const url = Deno.env.get('SUPABASE_URL')!;
     const admin = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
-    const body = (await req.json()) as { ids?: string[]; todos?: boolean; limite?: number };
+    const body = await leerJson<{ ids?: string[]; todos?: boolean; limite?: number }>(req, 20_000);
 
     let query = admin.from('exercise_videos').select('id,kind,url,exercises(slug)');
     const token = req.headers.get('x-mantenimiento');
@@ -44,14 +61,15 @@ Deno.serve(async (req) => {
       const user = createClient(url, Deno.env.get('SUPABASE_ANON_KEY')!, { global: { headers: { Authorization: req.headers.get('Authorization') ?? '' } } });
       const { data: ok } = await user.rpc('forma_coaches');
       if (!ok) return json({ error: 'Solo coordinación y dirección pueden copiar videos' }, 403);
-      query = query.in('id', body.ids ?? []);
+      const ids = Array.isArray(body.ids) ? body.ids.filter((x) => typeof x === 'string' && /^[0-9a-f-]{36}$/i.test(x)).slice(0, 40) : [];
+      query = query.in('id', ids);
     }
 
     const { data: vids } = await query;
     const done: string[] = []; const failed: string[] = [];
     for (const v of vids ?? []) {
       if (!v.url || !ALLOWED.test(v.url)) continue;
-      const r = await fetch(v.url);
+      const r = await fetch(v.url, { redirect: 'error', signal: AbortSignal.timeout(60_000) });
       if (!r.ok) { failed.push(v.id); continue; }
       const slug = (v.exercises as unknown as { slug: string } | null)?.slug ?? v.id;
       const path = `videos/${slug}-${v.kind}.mp4`;
@@ -63,6 +81,9 @@ Deno.serve(async (req) => {
     }
     return json({ copiados: done.length, fallaron: failed.length });
   } catch (e) {
-    return json({ error: e instanceof Error ? e.message : String(e) }, 500);
+    if (e instanceof LimiteError) return json({ error: e.message }, 413);
+    if (e instanceof SyntaxError) return json({ error: 'Solicitud no válida' }, 400);
+    console.error('importar-video:', e);
+    return json({ error: 'No se pudieron copiar los videos' }, 500);
   }
 });
