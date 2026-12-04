@@ -84,6 +84,18 @@ const recorta = (v: unknown, max = 12000) => {
   return s.length > max ? s.slice(0, max) + '… (recortado: pide menos columnas o filtra más)' : s;
 };
 
+// Datos que nunca se envían al proveedor de IA (LLM02 · LFPDPPP datos sensibles): salud y medios de pago.
+// El personal los consulta en su pantalla; el Copiloto responde que ahí se ven.
+const CAMPOS_PRIVADOS = new Set(['medical_notes', 'allergies', 'card_token', 'card_last4', 'card_brand', 'emergency_phone']);
+function sinPrivados(v: unknown): unknown {
+  if (Array.isArray(v)) return v.map(sinPrivados);
+  if (v && typeof v === 'object') {
+    return Object.fromEntries(Object.entries(v as Record<string, unknown>)
+      .map(([k, x]) => [k, CAMPOS_PRIVADOS.has(k) ? (x == null ? x : '(privado: ver en la ficha)') : sinPrivados(x)]));
+  }
+  return v;
+}
+
 type Filtro = { columna: string; op: string; valor: unknown };
 async function consultarTabla(i: Record<string, unknown>) {
   const tabla = String(i.tabla ?? '');
@@ -109,13 +121,13 @@ async function consultarTabla(i: Record<string, unknown>) {
   if (!solo) q = q.limit(Math.min(Number(i.limite) || 25, 200));
   const { data, error, count } = await q;
   if (error) return { error: friendlyError(error) + ` (${error.message})` };
-  return solo ? { total: count } : { filas: data };
+  return solo ? { total: count } : { filas: sinPrivados(data) };
 }
 
 async function ejecutarFuncion(nombre: string, args: Record<string, unknown>) {
   const { data, error } = await supabase.rpc(nombre, args ?? {});
   if (error) return { error: friendlyError(error) + ` (${error.message})` };
-  return { resultado: data };
+  return { resultado: sinPrivados(data) };
 }
 
 async function guardarRegistro(i: Record<string, unknown>) {
@@ -126,7 +138,7 @@ async function guardarRegistro(i: Record<string, unknown>) {
     ? await supabase.from(tabla).update(valores).eq('id', String(i.id ?? '')).select().maybeSingle()
     : await supabase.from(tabla).insert(valores).select().maybeSingle();
   if (r.error) return { error: friendlyError(r.error) + ` (${r.error.message})` };
-  return { guardado: r.data };
+  return { guardado: sinPrivados(r.data) };
 }
 
 /** ¿Esta herramienta necesita que la persona confirme? */

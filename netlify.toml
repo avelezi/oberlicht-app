@@ -9,3 +9,26 @@
   from = "/*"
   to = "/index.html"
   status = 200
+
+# Encabezados de seguridad (OWASP A02 · ASVS V3/V14). Si se agrega un dominio externo (PAC, pagos, mapas),
+# súmalo aquí a la directiva que corresponda; no uses comodines ni 'unsafe-inline' en scripts.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://zkksdbyirlvzlrxnlnks.supabase.co; media-src 'self' blob: https://zkksdbyirlvzlrxnlnks.supabase.co https://*.cloudfront.net; connect-src 'self' https://zkksdbyirlvzlrxnlnks.supabase.co wss://zkksdbyirlvzlrxnlnks.supabase.co; worker-src 'self' blob:; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests"
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains"
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), geolocation=(), payment=(), usb=(), microphone=(self)"
+    Cross-Origin-Opener-Policy = "same-origin"
+
+# El service worker y el index nunca deben quedar en caché vieja (actualizaciones de seguridad llegan al instante).
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "no-cache"

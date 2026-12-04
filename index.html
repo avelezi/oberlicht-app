@@ -13,14 +13,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Oberlicht" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <script>
-      // Aplica el tema antes de pintar para evitar el destello blanco de noche.
-      try {
-        var p = localStorage.getItem('ob-theme');
-        var d = p === 'dark' || (p !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-        document.documentElement.dataset.theme = d ? 'dark' : 'light';
-      } catch (e) {}
-    </script>
+    <script src="/tema.js"></script>
   </head>
   <body>
     <div id="root"></div>

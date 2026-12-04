@@ -1,0 +1,80 @@
+# Pipeline de seguridad de Oberlicht (estándar "at" §7.1). Corre en cada PR y cada push a main.
+# Gates: secretos (bloquea siempre), SAST (bloquea ERROR), SCA (bloquea críticas; altas con excepción documentada),
+# build + lint, SBOM CycloneDX por ejecución. Las acciones de terceros deben fijarse por SHA (Dependabot las actualiza).
+name: seguridad
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 12 * * 1'   # lunes 6:17 a. m. hora de México: SCA contra vulnerabilidades nuevas
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build y lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --ignore-scripts
+      - run: npm run lint
+      - run: npm run build
+        env:
+          VITE_SUPABASE_URL: https://example.supabase.co
+          VITE_SUPABASE_ANON_KEY: ci-sin-llave
+
+  secretos:
+    name: Secretos (gitleaks, historial completo)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0, persist-credentials: false }
+      - name: gitleaks
+        run: |
+          docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.24.3 git /repo --redact --no-banner --exit-code 1
+
+  sast:
+    name: SAST (Semgrep OWASP)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container: semgrep/semgrep:latest   # PENDIENTE: fijar por digest (sha256) tras la primera corrida
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - run: semgrep scan --config p/owasp-top-ten --config p/typescript --config p/react --metrics=off --error --severity ERROR src supabase/functions
+
+  sca:
+    name: Dependencias (npm audit + OSV)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      # Gate: críticas bloquean. Altas se reportan; la de xlsx tiene excepción documentada en docs/security/RISK_MATRIX.md (R-09).
+      - run: npm audit --omit=dev --audit-level=critical
+      - run: npm audit --omit=dev || true
+      - name: OSV-Scanner
+        run: |
+          docker run --rm -v "$PWD:/src" ghcr.io/google/osv-scanner:latest scan source --lockfile /src/package-lock.json || true
+
+  sbom:
+    name: SBOM CycloneDX
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci --ignore-scripts
+      - run: npx --yes @cyclonedx/cyclonedx-npm@4 --omit dev --output-file sbom.cdx.json
+      - uses: actions/upload-artifact@v4
+        with: { name: sbom-cyclonedx, path: sbom.cdx.json, retention-days: 90 }
