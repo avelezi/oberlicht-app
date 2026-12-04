@@ -10,6 +10,7 @@ import { rutinaDiaria } from '@/lib/escuela';
 import { Creditos, InstallButton, ManualButton, ThemePicker, ThemeToggle, ThemedLogo } from './AppControls';
 import { GuiaFlotante } from './GuiaFlotante';
 import { CopilotoBarra, CopilotoBoton, CopilotoProvider } from './Copiloto';
+import { useRegistrarUso } from '@/lib/uso';
 
 /** Marco de la plataforma: menú por rol/departamento; en celular, barra de marca arriba y pestañas abajo. */
 export function Layout() {
@@ -17,6 +18,7 @@ export function Layout() {
   const nav = useNavigate();
   const loc = useLocation();
   const [more, setMore] = useState(false);
+  useRegistrarUso(); // Torre de control: pantallas abiertas y tiempo de uso
   // Al cambiar de pantalla: cerrar «Más» y volver arriba, como en una app.
   useEffect(() => { setMore(false); window.scrollTo(0, 0); }, [loc.pathname]);
   // Ofertas de lugar, vencimientos y acciones de retención (como máximo una vez por hora)

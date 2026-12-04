@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type DependencyList, type ReactNode } from 'react';
 import { Toast } from '@/design-system';
 import { friendlyError } from './supabase';
+import { registrarUso } from './uso';
 
 /** Carga datos asíncronos con estado de carga, error y recarga. */
 export function useAsync<T>(fn: () => Promise<T>, deps: DependencyList) {
@@ -57,7 +58,7 @@ export function useAction() {
     setBusy(true);
     try {
       const r = await fn();
-      if (okMsg) toast(okMsg, 'success');
+      if (okMsg) { toast(okMsg, 'success'); registrarUso('accion', okMsg); }
       return r;
     } catch (e) {
       toast(friendlyError(e), 'danger');
